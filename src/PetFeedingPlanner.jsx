@@ -1,179 +1,77 @@
-
 import { useState } from 'react'
+
 
 const petGroups = {
   'Common Egg': [
-    {
-      name: 'Worm',
-      foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe']
-    },
-    {
-      name: 'Snail',
-      foods: ['Tomato', 'Chrysanthemum', 'Daffodil', 'Corn', 'Blueberry']
-    },
-    {
-      name: 'Bee',
-      foods: ['Strawberry', 'Lily', 'Chrysanthemum', 'Daffodil', 'Blueberry']
-    }
+    { name: 'Worm', foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe'] },
+    { name: 'Snail', foods: ['Tomato', 'Chrysanthemum', 'Daffodil', 'Corn', 'Blueberry'] },
+    { name: 'Bee', foods: ['Strawberry', 'Lily', 'Chrysanthemum', 'Daffodil', 'Blueberry'] }
   ],
 
   'Uncommon Egg': [
-    {
-      name: 'Chicken',
-      foods: ['Aloe', 'Watermelon', 'Pumpkin', 'Corn']
-    },
-    {
-      name: 'Bunny',
-      foods: ['Carrot', 'Strawberry', 'Apple', 'Tulip', 'Blueberry']
-    },
-    {
-      name: 'Dragonfly',
-      foods: ['Apple', 'Tulip', 'Echeveria']
-    }
+    { name: 'Chicken', foods: ['Aloe', 'Watermelon', 'Pumpkin', 'Corn'] },
+    { name: 'Bunny', foods: ['Carrot', 'Strawberry', 'Apple', 'Tulip', 'Blueberry'] },
+    { name: 'Dragonfly', foods: ['Apple', 'Tulip', 'Echeveria'] }
   ],
 
   'Rare Egg': [
-    {
-      name: 'Pig',
-      foods: ['Watermelon', 'Mushroom', 'Pumpkin', 'Bamboo', 'Eggplant']
-    },
-    {
-      name: 'Cow',
-      foods: ['Coconut', 'Banana', 'Mushroom', "Burro's Tail"]
-    },
-    {
-      name: 'Turkey',
-      foods: ['Fava Bean', 'Corn', 'Squash']
-    }
+    { name: 'Pig', foods: ['Watermelon', 'Mushroom', 'Pumpkin', 'Bamboo', 'Eggplant'] },
+    { name: 'Cow', foods: ['Coconut', 'Banana', 'Mushroom', "Burro's Tail"] },
+    { name: 'Turkey', foods: ['Fava Bean', 'Corn', 'Squash'] }
   ],
 
   'Snow / Winter Egg': [
-    {
-      name: 'Snow Fox',
-      foods: ['Echeveria', 'Grape', 'Squash']
-    },
-    {
-      name: 'Stoat',
-      foods: ['Cactus', 'Banana', 'Pepper']
-    },
-    {
-      name: 'Caribou',
-      foods: ['Camellia', 'Mushroom', "Burro's Tail"]
-    }
+    { name: 'Snow Fox', foods: ['Echeveria', 'Grape', 'Squash'] },
+    { name: 'Stoat', foods: ['Cactus', 'Banana', 'Pepper'] },
+    { name: 'Caribou', foods: ['Camellia', 'Mushroom', "Burro's Tail"] }
   ],
 
   'Legendary Egg': [
-    {
-      name: 'Squirrel',
-      foods: ['Banana', 'Pumpkin', 'Grape']
-    },
-    {
-      name: 'Turtle',
-      foods: ['Watermelon', 'Bamboo', "Burro's Tail", 'Pepper']
-    },
-    {
-      name: 'Goat',
-      foods: ['Coconut', 'Camellia', 'Pumpkin', 'Pepper', 'Passion Fruit']
-    }
+    { name: 'Squirrel', foods: ['Banana', 'Pumpkin', 'Grape'] },
+    { name: 'Turtle', foods: ['Watermelon', 'Bamboo', "Burro's Tail", 'Pepper'] },
+    { name: 'Goat', foods: ['Coconut', 'Camellia', 'Pumpkin', 'Pepper', 'Passion Fruit'] }
   ],
 
   'Dawn Egg': [
-    {
-      name: 'Sheep',
-      foods: ['Fava Bean', 'Cabbage', 'Clover', 'Four-Leaf Clover']
-    },
-    {
-      name: 'Horse',
-      foods: ['Gentian', 'Echeveria', 'Squash']
-    },
-    {
-      name: 'Ostrich',
-      foods: ['Peach', 'Violet Cort', 'Date', 'Eggplant']
-    }
+    { name: 'Sheep', foods: ['Fava Bean', 'Cabbage', 'Clover', 'Four-Leaf Clover'] },
+    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
+    { name: 'Ostrich', foods: ['Peach', 'Violet Cort', 'Date', 'Eggplant'] }
   ],
 
   'Horse Egg': [
-    {
-      name: 'Pony',
-      foods: ['Pear', 'Coconut', 'Beet']
-    },
-    {
-      name: 'Horse',
-      foods: ['Gentian', 'Echeveria', 'Squash']
-    },
-    {
-      name: 'Fire Horse',
-      foods: ['Cacao', 'Poinsettia', 'Dragon Fruit']
-    }
+    { name: 'Pony', foods: ['Pear', 'Coconut', 'Beet'] },
+    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
+    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] }
   ],
 
   'Thunder Egg': [
-    {
-      name: 'Bat',
-      foods: ['Delphinium', 'Cabbage', 'Clover']
-    },
-    {
-      name: 'Platypus',
-      foods: ['Pear', 'Leek', 'Cattail']
-    },
-    {
-      name: 'Thunder Wolf',
-      foods: ['Dragon Fruit', 'Date', 'Prickly Pear']
-    }
+    { name: 'Bat', foods: ['Delphinium', 'Cabbage', 'Clover'] },
+    { name: 'Platypus', foods: ['Pear', 'Leek', 'Cattail'] },
+    { name: 'Thunder Wolf', foods: ['Dragon Fruit', 'Date', 'Prickly Pear'] }
   ],
 
   'Spooky Egg': [
-    {
-      name: 'Snake',
-      foods: ['Cactus', 'Prickly Pear', 'Cardoon', 'Foxfire']
-    },
-    {
-      name: 'Moth',
-      foods: ['Lily', 'Saffron', 'Lavender', 'Ghost Plant']
-    },
-    {
-      name: 'Toad',
-      foods: ['Leek', 'Habanero', 'Persimmon', 'Deadly Nightshade']
-    }
+    { name: 'Snake', foods: ['Cactus', 'Prickly Pear', 'Cardoon', 'Foxfire'] },
+    { name: 'Moth', foods: ['Lily', 'Saffron', 'Lavender', 'Ghost Plant'] },
+    { name: 'Toad', foods: ['Leek', 'Habanero', 'Persimmon', 'Deadly Nightshade'] }
   ],
 
   'Mythical Egg': [
-    {
-      name: 'Butterfly',
-      foods: ['Lily', 'Grape', 'Daffodil', 'Lemon', 'Sunflower']
-    },
-    {
-      name: 'Peacock',
-      foods: ['Cactus', 'Sunflower', 'Lychee']
-    },
-    {
-      name: 'Capybara',
-      foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee']
-    }
+    { name: 'Butterfly', foods: ['Lily', 'Grape', 'Daffodil', 'Lemon', 'Sunflower'] },
+    { name: 'Peacock', foods: ['Cactus', 'Sunflower', 'Lychee'] },
+    { name: 'Capybara', foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee'] }
   ],
 
   'Amber Egg': [
-    {
-      name: 'Rooster',
-      foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero']
-    },
-    {
-      name: 'Red Fox',
-      foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon']
-    },
-    {
-      name: 'Fire Horse',
-      foods: ['Cacao', 'Poinsettia', 'Dragon Fruit']
-    },
-    {
-      name: 'Phoenix',
-      foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold']
-    }
+    { name: 'Rooster', foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero'] },
+    { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
+    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
+    { name: 'Phoenix', foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold'] }
   ]
 }
 
 // Combine pets that can hatch from multiple eggs.
-// Each pet appears only once in the dropdown.
+// Each pet appears only once in the pet dropdown.
 
 const petMap = new Map()
 
@@ -194,6 +92,16 @@ const allPets = Array.from(petMap.values()).sort(
   (a, b) => a.name.localeCompare(b.name)
 )
 
+// Create a complete list of unique foods for the food lookup.
+
+const allFoods = [
+  ...new Set(
+    Object.values(petGroups).flatMap(pets =>
+      pets.flatMap(pet => pet.foods)
+    )
+  )
+].sort((a, b) => a.localeCompare(b))
+
 function PetFeedingPlanner() {
   const [petSlots, setPetSlots] = useState([
     { id: 1, pet: '' }
@@ -201,6 +109,7 @@ function PetFeedingPlanner() {
 
   const [nextId, setNextId] = useState(2)
   const [availableFoods, setAvailableFoods] = useState([])
+  const [selectedFood, setSelectedFood] = useState('')
 
   const selectedPets = petSlots
     .filter(slot => slot.pet)
@@ -230,6 +139,20 @@ function PetFeedingPlanner() {
   ).length
 
   const remainingCount = foodList.length - coveredCount
+
+  // Find all animals that eat the selected food,
+  // keeping them organized by their egg type.
+
+  const animalsForSelectedFood = selectedFood
+    ? Object.entries(petGroups)
+        .map(([egg, pets]) => ({
+          egg,
+          animals: pets.filter(pet =>
+            pet.foods.includes(selectedFood)
+          )
+        }))
+        .filter(group => group.animals.length > 0)
+    : []
 
   function addPet() {
     setPetSlots(previous => [
@@ -270,73 +193,182 @@ function PetFeedingPlanner() {
       <section className="pet-planner-heading">
         <p className="eyebrow">A LITTLE HELP FOR YOUR PETS</p>
 
-        <h1>🐾 What Pet Food Do I Need?</h1>
+        <h1>🐾 Pet Food</h1>
 
         <p>
-          Select all the pets you own and we'll put together
-          a combined list of the plants you need to keep growing.
+          Find out what your pets eat, plan your garden,
+          and discover which animals enjoy each plant.
         </p>
       </section>
 
-      <section className="pet-selection-card">
+      {/* PET COLLECTION AND FOOD LOOKUP */}
 
-        <h2>🐰 Your Pet Collection</h2>
+      <div
+        className="pet-selection-layout"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+          gap: '24px',
+          alignItems: 'start'
+        }}
+      >
 
-        <p>
-          Add as many pets as you need! You can include
-          your entire collection, even pets you rotate
-          between different teams.
-        </p>
+        {/* PET COLLECTION */}
 
-        <div className="pet-slots">
+        <section className="pet-selection-card">
 
-          {petSlots.map((slot, index) => (
-            <div className="pet-slot" key={slot.id}>
+          <h2>🐰 Your Pet Collection</h2>
 
-              <label>
-                Pet {index + 1}
-              </label>
+          <p>
+            Add as many pets as you need! You can include
+            your entire collection, even pets you rotate
+            between different teams.
+          </p>
 
-              <select
-                value={slot.pet}
-                onChange={e =>
-                  updatePet(slot.id, e.target.value)
-                }
-              >
-                <option value="">Choose a pet...</option>
+          <div className="pet-slots">
 
-                {allPets.map(pet => (
-                  <option
-                    value={pet.name}
-                    key={pet.name}
+            {petSlots.map((slot, index) => (
+              <div className="pet-slot" key={slot.id}>
+
+                <label>
+                  Pet {index + 1}
+                </label>
+
+                <select
+                  value={slot.pet}
+                  onChange={e =>
+                    updatePet(slot.id, e.target.value)
+                  }
+                >
+                  <option value="">Choose a pet...</option>
+
+                  {allPets.map(pet => (
+                    <option
+                      value={pet.name}
+                      key={pet.name}
+                    >
+                      {pet.name} — {pet.eggs.join(' / ')}
+                    </option>
+                  ))}
+
+                </select>
+
+                <button
+                  className="remove-pet-button"
+                  onClick={() => removePet(slot.id)}
+                  aria-label={`Remove pet ${index + 1}`}
+                >
+                  ✕
+                </button>
+
+              </div>
+            ))}
+
+          </div>
+
+          <button
+            className="add-pet-button"
+            onClick={addPet}
+          >
+            + Add Another Pet
+          </button>
+
+        </section>
+
+        {/* FOOD LOOKUP */}
+
+        <section className="pet-selection-card">
+
+          <h2>🌱 What Eats This Food?</h2>
+
+          <p>
+            Choose a plant to discover which animals
+            eat it and which eggs they come from.
+          </p>
+
+          <div className="pet-slot">
+            <label htmlFor="food-lookup">
+              Choose a Food
+            </label>
+
+            <select
+              id="food-lookup"
+              value={selectedFood}
+              onChange={e => setSelectedFood(e.target.value)}
+            >
+              <option value="">Choose a food...</option>
+
+              {allFoods.map(food => (
+                <option value={food} key={food}>
+                  {food}
+                </option>
+              ))}
+
+            </select>
+          </div>
+
+          {selectedFood && (
+
+            <div style={{ marginTop: '20px' }}>
+
+              <h3>
+                🐾 Animals that eat {selectedFood}
+              </h3>
+
+              {animalsForSelectedFood.map(group => (
+
+                <div
+                  key={group.egg}
+                  style={{ marginTop: '16px' }}
+                >
+
+                  <h4>{group.egg}</h4>
+
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: '8px'
+                    }}
                   >
-                    {pet.name} — {pet.eggs.join(' / ')}
-                  </option>
-                ))}
+                    {group.animals.map((animal, index) => (
+                      <span
+                        key={`${animal.name}-${index}`}
+                        style={{
+                          padding: '8px 12px',
+                          borderRadius: '20px',
+                          background: '#fce8f2',
+                          color: '#7c3860',
+                          fontWeight: '600'
+                        }}
+                      >
+                        🐾 {animal.name}
+                      </span>
+                    ))}
+                  </div>
 
-              </select>
+                </div>
 
-              <button
-                className="remove-pet-button"
-                onClick={() => removePet(slot.id)}
-                aria-label={`Remove pet ${index + 1}`}
-              >
-                ✕
-              </button>
+              ))}
 
             </div>
-          ))}
 
-        </div>
+          )}
 
-        <button
-          className="add-pet-button"
-          onClick={addPet}
-        >
-          + Add Another Pet
-        </button>
+          {!selectedFood && (
+            <div className="pet-empty-state">
+              <span>🌷</span>
+              <p>
+                Pick a food above to see which animals eat it!
+              </p>
+            </div>
+          )}
 
-      </section>
+        </section>
+
+      </div>
+
+      {/* PET FOOD SUMMARY */}
 
       {selectedPets.length > 0 && (
 
@@ -440,4 +472,3 @@ function PetFeedingPlanner() {
 }
 
 export default PetFeedingPlanner
-

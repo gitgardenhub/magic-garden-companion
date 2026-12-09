@@ -62,7 +62,7 @@ function App() {
                 className="primary-button"
                 onClick={() => setCurrentPage('petfood')}
               >
-                🐾 What Pet Food Do I Need?
+                🐾 Pet Food
               </button>
 
               <button
