@@ -1,146 +1,181 @@
-import { useState } from 'react'
-import { crops } from './crops'
-function formatPrice(value) {
-  if (value == null) return 'Unknown'
-  return value.toLocaleString('en-US')
+import { useEffect } from 'react'
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Link,
+  useLocation,
+  useNavigate
+} from 'react-router-dom'
+
+import './App.css'
+import CropDatabase from './CropDatabase'
+import CropCalculator from './CropCalculator'
+import PetFeedingPlanner from './PetFeedingPlanner'
+import PetAbilities from './PetAbilities'
+
+const pageInfo = {
+  '/': {
+    title: 'Magic Garden Companion | Game Tools & Guides',
+    description:
+      'Magic Garden Companion features a crop database, value calculator, pet feeding planner, and pet abilities guide.'
+  },
+  '/crop-database': {
+    title: 'Magic Garden Crop Database | Crop Values & Information',
+    description:
+      'Explore crop values, seed prices, harvest types, and growing information in the Magic Garden crop database.'
+  },
+  '/value-calculator': {
+    title: 'Magic Garden Value Calculator | Calculate Crop Values',
+    description:
+      'Calculate Magic Garden crop values and compare potential harvest profits.'
+  },
+  '/pet-feeding': {
+    title: 'Magic Garden Pet Feeding Calculator | Pet Food Planner',
+    description:
+      'Explore pet food requirements and plan feeding needs for your Magic Garden pets.'
+  },
+  '/pet-abilities': {
+    title: 'Magic Garden Pet Abilities | Pet Ability Database',
+    description:
+      'Explore Magic Garden pet abilities and discover what your pets can do.'
+  }
 }
-function CropDatabase() {
-  const [search, setSearch] = useState('')
-const [harvestFilter, setHarvestFilter] = useState('all')
-const [sortBy, setSortBy] = useState('name')
 
-const filteredCrops = crops
-  .filter((crop) =>
-    crop.name.toLowerCase().includes(search.toLowerCase())
-  )
-  .filter((crop) =>
-    harvestFilter === 'all' || crop.harvestType === harvestFilter
-  )
-  .sort((a, b) => {
-    if (sortBy === 'seedLow') {
-      return (a.seedPrice ?? Infinity) - (b.seedPrice ?? Infinity)
+function AppContent() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    const info = pageInfo[location.pathname] || pageInfo['/']
+
+    document.title = info.title
+
+    let description = document.querySelector(
+      'meta[name="description"]'
+    )
+
+    if (!description) {
+      description = document.createElement('meta')
+      description.name = 'description'
+      document.head.appendChild(description)
     }
 
-    if (sortBy === 'sellHigh') {
-      return (b.baseSellPrice ?? -Infinity) - (a.baseSellPrice ?? -Infinity)
-    }
-
-    return a.name.localeCompare(b.name)
-  })
+    description.content = info.description
+  }, [location.pathname])
 
   return (
-    <div className="database-page">
+    <div className="app">
+      <header className="header">
+        <div
+          className="logo"
+          onClick={() => navigate('/')}
+          style={{ cursor: 'pointer' }}
+        >
+          🌸 Magic Garden Companion
+        </div>
 
-      <div className="database-heading">
-        <p className="eyebrow">EXPLORE YOUR GARDEN</p>
-        <h1>🌱 Crop Database</h1>
-        <p>
-          Everything you need to know about the plants
-          growing in Magic Garden.
-        </p>
-      </div>
+        <button
+          className="home-button"
+          onClick={() => navigate('/')}
+        >
+          🏡 Home
+        </button>
+      </header>
 
-      <div className="database-controls">
-  <div className="database-search">
-    <input
-      type="text"
-      placeholder="🔍 Search for a crop..."
-      value={search}
-      onChange={(event) => setSearch(event.target.value)}
-    />
-  </div>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <main>
+              <section className="hero">
+                <h1>
+                  Grow Something
+                  <br />
+                  <span>Wonderful.</span>
+                </h1>
 
-  <select
-    value={harvestFilter}
-    onChange={(event) => setHarvestFilter(event.target.value)}
-  >
-    <option value="all">All Harvest Types</option>
-    <option value="Single">Single Harvest</option>
-    <option value="Multiple">Multiple Harvest</option>
-  </select>
+                <div className="hero-buttons">
+                  <Link
+                    to="/crop-database"
+                    className="primary-button"
+                  >
+                    🌱 Crop Database
+                  </Link>
 
-  <select
-    value={sortBy}
-    onChange={(event) => setSortBy(event.target.value)}
-  >
-    <option value="name">Sort: A–Z</option>
-    <option value="seedLow">Seed Price: Low to High</option>
-    <option value="sellHigh">Sell Price: High to Low</option>
-  </select>
-</div>
+                  <Link
+                    to="/value-calculator"
+                    className="primary-button"
+                  >
+                    💰 Value Calculator
+                  </Link>
 
-      <div className="database-count">
-        {filteredCrops.length} crops found
-      </div>
+                  <Link
+                    to="/pet-feeding"
+                    className="primary-button"
+                  >
+                    🐾 Pet Food
+                  </Link>
 
-      <div className="crop-grid">
-        {filteredCrops.length > 0 ? (
-          filteredCrops.map((crop) => (
-            <div className="crop-card" key={crop.id}>
-              <div className="crop-card-top">
-                <h3>{crop.name}</h3>
-                <span className={`status ${crop.verification.status}`}>
-                  {crop.verification.status}
-                </span>
-              </div>
+                  <Link
+                    to="/pet-abilities"
+                    className="primary-button"
+                  >
+                    ✨ Pet Abilities
+                  </Link>
+                </div>
+              </section>
+            </main>
+          }
+        />
 
-              <div className="crop-details">
-                <p>
-                  <span>Seed Price</span>
-                  <strong>{formatPrice(crop.seedPrice)}</strong>
-                </p>
+        <Route
+          path="/crop-database"
+          element={<CropDatabase />}
+        />
 
-                <p>
-                  <span>Base Sell Price</span>
-                  <strong>{formatPrice(crop.baseSellPrice)}</strong>
-                </p>
+        <Route
+          path="/value-calculator"
+          element={<CropCalculator />}
+        />
 
-                <p>
-                  <span>Crops Per Harvest</span>
-                  <strong>
-                    {crop.cropsPerHarvest.min ?? 'Unknown'}
-                  </strong>
-                </p>
+        <Route
+          path="/pet-feeding"
+          element={<PetFeedingPlanner />}
+        />
 
-                <p>
-                  <span>Harvest Interval</span>
-                  <strong>
-                    {crop.harvestInterval ?? 'Unknown'}
-                  </strong>
-                </p><p>
-  <span>Harvest Type</span>
-  <strong>{crop.harvestType ?? 'Unknown'}</strong>
-</p>
-<p>
-  <span>Max Size Multiplier</span>
-  <strong>
-    {crop.maxSizeMultiplier ? `${crop.maxSizeMultiplier}x` : 'Unknown'}
-  </strong>
-</p>
-<p>
-  <span>Seed Source</span>
-  <strong>{crop.seedSource ?? 'Unknown'}</strong>
-</p>
-{crop.notes && (
-  <p>
-    <span>Notes</span>
-    <strong>{crop.notes}</strong>
-  </p>
-)}
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="empty-state">
-            <span>🌷</span>
-            <h3>No crops found</h3>
-            <p>Try another search, or check back as our garden grows!</p>
-          </div>
-        )}
-      </div>
+        <Route
+          path="/pet-abilities"
+          element={<PetAbilities />}
+        />
 
+        <Route
+          path="*"
+          element={<NavigateHome />}
+        />
+      </Routes>
+
+      <footer>Made with a little bit of magic ✨</footer>
     </div>
   )
 }
 
-export default CropDatabase
+function NavigateHome() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    navigate('/', { replace: true })
+  }, [navigate])
+
+  return null
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  )
+}
+
+export default App

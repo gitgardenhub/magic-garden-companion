@@ -323,9 +323,8 @@ function PetAbilities() {
   )
 
   return (
-    <main className="pet-abilities-page">
-      <h1>✨ Pet Abilities</h1>
-      <p>Discover the possible abilities your garden companions can have!</p>
+   <main className="pet-abilities-page">
+  <h1>✨ Pet Abilities</h1> 
 
       <section>
         <h2>🐾 Browse by Pet</h2>

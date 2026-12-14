@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-
 const petGroups = {
   'Common Egg': [
     { name: 'Worm', foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe'] },
@@ -71,8 +70,6 @@ const petGroups = {
 }
 
 // Combine pets that can hatch from multiple eggs.
-// Each pet appears only once in the pet dropdown.
-
 const petMap = new Map()
 
 Object.entries(petGroups).forEach(([egg, pets]) => {
@@ -92,8 +89,7 @@ const allPets = Array.from(petMap.values()).sort(
   (a, b) => a.name.localeCompare(b.name)
 )
 
-// Create a complete list of unique foods for the food lookup.
-
+// Create a complete list of unique foods.
 const allFoods = [
   ...new Set(
     Object.values(petGroups).flatMap(pets =>
@@ -118,8 +114,7 @@ function PetFeedingPlanner() {
       id: slot.id
     }))
 
-  // Combine all selected pet diets without duplicate plants.
-
+  // Combine selected pet diets without duplicate plants.
   const foodMap = {}
 
   selectedPets.forEach(pet => {
@@ -140,9 +135,7 @@ function PetFeedingPlanner() {
 
   const remainingCount = foodList.length - coveredCount
 
-  // Find all animals that eat the selected food,
-  // keeping them organized by their egg type.
-
+  // Find all animals that eat the selected food.
   const animalsForSelectedFood = selectedFood
     ? Object.entries(petGroups)
         .map(([egg, pets]) => ({
@@ -190,19 +183,12 @@ function PetFeedingPlanner() {
   return (
     <main className="pet-planner-page">
 
+      {/* PAGE HEADING */}
       <section className="pet-planner-heading">
-        <p className="eyebrow">A LITTLE HELP FOR YOUR PETS</p>
-
         <h1>🐾 Pet Food</h1>
-
-        <p>
-          Find out what your pets eat, plan your garden,
-          and discover which animals enjoy each plant.
-        </p>
       </section>
 
       {/* PET COLLECTION AND FOOD LOOKUP */}
-
       <div
         className="pet-selection-layout"
         style={{
@@ -214,16 +200,9 @@ function PetFeedingPlanner() {
       >
 
         {/* PET COLLECTION */}
-
         <section className="pet-selection-card">
 
           <h2>🐰 Your Pet Collection</h2>
-
-          <p>
-            Add as many pets as you need! You can include
-            your entire collection, even pets you rotate
-            between different teams.
-          </p>
 
           <div className="pet-slots">
 
@@ -276,15 +255,9 @@ function PetFeedingPlanner() {
         </section>
 
         {/* FOOD LOOKUP */}
-
         <section className="pet-selection-card">
 
           <h2>🌱 What Eats This Food?</h2>
-
-          <p>
-            Choose a plant to discover which animals
-            eat it and which eggs they come from.
-          </p>
 
           <div className="pet-slot">
             <label htmlFor="food-lookup">
@@ -308,7 +281,6 @@ function PetFeedingPlanner() {
           </div>
 
           {selectedFood && (
-
             <div style={{ marginTop: '20px' }}>
 
               <h3>
@@ -316,7 +288,6 @@ function PetFeedingPlanner() {
               </h3>
 
               {animalsForSelectedFood.map(group => (
-
                 <div
                   key={group.egg}
                   style={{ marginTop: '16px' }}
@@ -348,19 +319,15 @@ function PetFeedingPlanner() {
                   </div>
 
                 </div>
-
               ))}
 
             </div>
-
           )}
 
           {!selectedFood && (
             <div className="pet-empty-state">
               <span>🌷</span>
-              <p>
-                Pick a food above to see which animals eat it!
-              </p>
+              <p>Select a food to see which animals eat it.</p>
             </div>
           )}
 
@@ -369,9 +336,7 @@ function PetFeedingPlanner() {
       </div>
 
       {/* PET FOOD SUMMARY */}
-
       {selectedPets.length > 0 && (
-
         <>
 
           <section className="pet-summary">
@@ -406,11 +371,6 @@ function PetFeedingPlanner() {
 
             <div className="pet-food-heading">
               <h2>🌱 Your Garden Food List</h2>
-
-              <p>
-                Check off the plants you already have
-                growing or available in your garden.
-              </p>
             </div>
 
             <div className="food-list">
@@ -453,17 +413,13 @@ function PetFeedingPlanner() {
           </section>
 
         </>
-
       )}
 
       {selectedPets.length === 0 && (
         <div className="pet-empty-state">
           <span>🌷</span>
-          <h2>Your garden is waiting!</h2>
-          <p>
-            Choose your pets above to see which plants
-            you'll need to keep them fed.
-          </p>
+          <h2>Your Pet Food List</h2>
+          <p>Select your pets to see which plants they need.</p>
         </div>
       )}
 

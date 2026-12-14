@@ -89,9 +89,7 @@ function AppContent() {
           element={
             <main>
               <section className="hero">
-                <p className="eyebrow">
-                  YOUR LITTLE CORNER OF MAGIC
-                </p>
+                
 
                 <h1>
                   Grow Something
