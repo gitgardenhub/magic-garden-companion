@@ -74,7 +74,7 @@ function CropCalculator() {
     })
   }
 
-  // FORMAT TIME
+  // FORMAT TIME - NO TEMPLATE LITERALS
   function formatTime(seconds) {
     if (seconds == null || !Number.isFinite(Number(seconds))) {
       return 'Unknown'
@@ -83,7 +83,7 @@ function CropCalculator() {
     const totalSeconds = Number(seconds)
 
     if (totalSeconds < 60) {
-      return `${totalSeconds} seconds`
+      return String(totalSeconds) + ' seconds'
     }
 
     const days = Math.floor(totalSeconds / 86400)
@@ -92,9 +92,9 @@ function CropCalculator() {
 
     const parts = []
 
-    if (days > 0) parts.push(`${days}d`)
-    if (hours > 0) parts.push(`${hours}h`)
-    if (minutes > 0) parts.push(`${minutes}m`)
+    if (days > 0) parts.push(days + 'd')
+    if (hours > 0) parts.push(hours + 'h')
+    if (minutes > 0) parts.push(minutes + 'm')
 
     return parts.join(' ')
   }
@@ -106,7 +106,7 @@ function CropCalculator() {
     }
 
     if (value.max != null && value.max !== value.min) {
-      return `${value.min}–${value.max}`
+      return String(value.min) + '–' + String(value.max)
     }
 
     return value.min
@@ -126,11 +126,13 @@ function CropCalculator() {
           MAKE EVERY HARVEST COUNT
         </p>
 
-        <h1>💰 Crop Value Calculator</h1>
+        <h1>💰 Magic Garden Crop Value Calculator</h1>
 
         <p>
-          Discover what your crops are worth with different
-          sizes and mutations.
+          Calculate your Magic Garden crop values, compare plant
+          mutations, and discover how much your harvest is worth.
+          Select a crop, enter its size, and choose mutations to
+          calculate its selling price in coins.
         </p>
       </div>
 
@@ -332,7 +334,7 @@ function CropCalculator() {
                   {formatPrice(totalHarvestValue.min)}
 
                   {totalHarvestValue.max !== totalHarvestValue.min
-                    ? ` – ${formatPrice(totalHarvestValue.max)}`
+                    ? ' – ' + formatPrice(totalHarvestValue.max)
                     : ''}
 
                   {' '}Coins
@@ -353,8 +355,48 @@ function CropCalculator() {
         )}
 
       </div>
+
+      {/* SEO INFORMATION */}
+      <section className="seo-intro">
+        <h2>How Does the Magic Garden Crop Calculator Work?</h2>
+
+        <p>
+          This free Magic Garden calculator helps you estimate
+          the selling value of your crops using their base sell
+          price, crop size, and selected mutations.
+        </p>
+
+        <h3>Calculate Crop Mutation Values</h3>
+
+        <p>
+          Different crop mutations can increase the value of
+          your harvest. Select mutations such as Frozen,
+          Thunderstruck, Dawnlit, Amberlit, Gold, and Rainbow
+          to see how they affect your crop's selling price.
+        </p>
+
+        <h3>Compare Crop Sizes and Harvest Values</h3>
+
+        <p>
+          Crop size also affects selling value. Enter your
+          crop's size to estimate its individual selling price
+          and, when harvest quantities are available, the
+          potential value of your entire harvest.
+        </p>
+
+        <h3>Explore More Magic Garden Tools</h3>
+
+        <p>
+          Looking for more ways to improve your garden?
+          Explore the crop database to compare plants, check
+          seed prices, discover pet foods, and learn about
+          pet abilities.
+        </p>
+      </section>
+
     </div>
   )
 }
 
 export default CropCalculator
+
