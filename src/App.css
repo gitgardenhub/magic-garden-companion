@@ -952,3 +952,366 @@ body {
   font-size: 1.25rem;
   opacity: 1;
 }
+/* ==========================================
+   MAGIC GARDEN COMPANION - NEW COLOR THEME
+   Lavender • Purple • Garden Green
+========================================== */
+
+:root {
+  --garden-purple: #8061B5;
+  --garden-deep: #69458F;
+  --garden-lilac: #E9DDF8;
+  --garden-light: #F7F2FC;
+  --garden-green: #A8C96B;
+  --garden-sage: #DDEBCB;
+  --garden-cream: #FFFCF2;
+  --garden-pink: #E9A8C5;
+}
+
+/* MAIN BACKGROUND */
+
+body {
+  background: var(--garden-light);
+  border: 12px solid var(--garden-green);
+}
+
+.app {
+  background:
+    radial-gradient(
+      circle at 10% 15%,
+      #e9ddf8 0,
+      transparent 27%
+    ),
+    radial-gradient(
+      circle at 90% 35%,
+      #ddebcb 0,
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 50% 90%,
+      #f9e6f0 0,
+      transparent 25%
+    ),
+    var(--garden-light);
+}
+
+/* HEADER */
+
+.header {
+  background: rgba(255, 252, 242, 0.9);
+  border-bottom: 2px solid var(--garden-lilac);
+}
+
+.logo {
+  color: var(--garden-deep);
+}
+
+/* HEADINGS */
+
+.hero h1,
+.database-heading h1,
+.pet-planner-heading h1 {
+  color: var(--garden-deep);
+}
+
+.hero h1 span {
+  color: var(--garden-purple);
+}
+
+.features h2 {
+  color: var(--garden-deep);
+}
+
+/* INTRO TEXT */
+
+.intro {
+  color: #77698A;
+}
+
+/* MAIN BUTTONS */
+
+.primary-button {
+  background: linear-gradient(
+    135deg,
+    #9675CA,
+    #7250A7
+  );
+  color: white;
+  box-shadow: 0 8px 20px #8061B544;
+}
+
+.primary-button:hover {
+  background: linear-gradient(
+    135deg,
+    #A486D6,
+    #69458F
+  );
+  box-shadow: 0 12px 25px #8061B566;
+}
+
+/* HOME BUTTON */
+
+.home-button {
+  background: var(--garden-lilac);
+  color: var(--garden-deep);
+  border-color: #D5C3EF;
+}
+
+.home-button:hover {
+  background: #DCCCF2;
+}
+
+/* CARDS */
+
+.crop-card,
+.calculator-card,
+.pet-selection-card,
+.pet-food-card,
+.feature-card {
+  background: rgba(255, 252, 242, 0.95);
+  border-color: #DDD0F0;
+  box-shadow: 0 8px 25px #8061B51A;
+}
+
+.crop-card:hover,
+.feature-card:hover {
+  box-shadow: 0 14px 30px #8061B533;
+}
+
+/* CARD HEADINGS */
+
+.crop-card h3,
+.feature-card h3,
+.calculator-card h2,
+.pet-selection-card h2,
+.pet-food-heading h2 {
+  color: var(--garden-deep);
+}
+
+/* INPUTS AND DROPDOWNS */
+
+.database-search input,
+.database-controls input,
+.database-controls select,
+.calculator-card select,
+.calculator-card input[type="number"],
+.pet-slot select {
+  background: var(--garden-cream);
+  border-color: #D5C3EF;
+  color: var(--garden-deep);
+}
+
+.database-controls input:focus,
+.database-controls select:focus,
+.calculator-card select:focus,
+.calculator-card input:focus {
+  border-color: var(--garden-purple);
+  box-shadow: 0 0 0 3px #E9DDF8;
+}
+
+/* MUTATION OPTIONS */
+
+.mutation-option {
+  background: #F4EFFB;
+  border-color: #DDD0F0;
+  color: var(--garden-deep);
+}
+
+.mutation-option:hover {
+  background: #E9DDF8;
+  border-color: var(--garden-purple);
+}
+
+.mutation-option input {
+  accent-color: var(--garden-purple);
+}
+
+/* SELECTED MUTATIONS */
+
+.selected-mutations {
+  background: var(--garden-lilac);
+  color: var(--garden-deep);
+}
+
+.selected-mutations p {
+  color: #8061B5;
+}
+
+/* SELECTED CROP */
+
+.selected-crop {
+  background: #F5F0FB;
+  border-color: #DDD0F0;
+}
+
+.selected-crop h3 {
+  color: var(--garden-deep);
+}
+
+/* CALCULATOR RESULTS */
+
+.calculator-results {
+  background: linear-gradient(
+    135deg,
+    #E9DDF8,
+    #F4EFFB,
+    #E8F0DA
+  );
+  border-color: #D5C3EF;
+}
+
+.calculator-results h2,
+.calculator-results .result-value {
+  color: var(--garden-deep);
+}
+
+/* PET PLANNER */
+
+.pet-selection-card h2,
+.pet-food-heading h2 {
+  color: var(--garden-deep);
+}
+
+.add-pet-button {
+  background: #F5F0FB;
+  border-color: var(--garden-purple);
+  color: var(--garden-deep);
+}
+
+.add-pet-button:hover {
+  background: var(--garden-lilac);
+}
+
+.remove-pet-button {
+  background: #F4EAF8;
+  color: var(--garden-deep);
+}
+
+/* PET FOOD */
+
+.food-item {
+  background: var(--garden-cream);
+  border-color: #DDD0F0;
+}
+
+.food-item:hover {
+  background: var(--garden-lilac);
+  border-color: var(--garden-purple);
+}
+
+.food-info strong {
+  color: var(--garden-deep);
+}
+
+.food-item input {
+  accent-color: var(--garden-purple);
+}
+
+.food-available {
+  background: #EEF6E7;
+  border-color: #C8DDB3;
+}
+
+/* PET SUMMARY */
+
+.summary-box {
+  background: var(--garden-cream);
+  border-color: #DDD0F0;
+}
+
+.summary-box strong {
+  color: var(--garden-deep);
+}
+
+/* SEARCH RESULTS AND EMPTY STATES */
+
+.empty-state,
+.pet-empty-state {
+  background: var(--garden-cream);
+  border-color: #DDD0F0;
+}
+
+.empty-state h3,
+.pet-empty-state h2 {
+  color: var(--garden-deep);
+}
+
+/* STATUS LABELS */
+
+.status.verified {
+  background: #E5F1D9;
+  color: #527A3B;
+}
+
+.status.unverified {
+  background: #FFF1D7;
+  color: #A87529;
+}
+
+/* HOMEPAGE SEO SECTION */
+
+.seo-intro {
+  max-width: 750px;
+  margin: 75px auto 0;
+  padding: 35px;
+  background: rgba(255, 252, 242, 0.85);
+  border: 1px solid #DDD0F0;
+  border-radius: 24px;
+  box-shadow: 0 8px 25px #8061B51A;
+}
+
+.seo-intro h2 {
+  font-family: 'Playfair Display', serif;
+  color: var(--garden-deep);
+  font-size: 29px;
+  margin-top: 0;
+}
+
+.seo-intro p {
+  color: #77698A;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+/* FAN DISCLAIMER */
+
+.fan-disclaimer {
+  max-width: 650px;
+  margin: 30px auto 0;
+  padding: 20px 25px;
+  background: #E9DDF8;
+  border-radius: 18px;
+  border: 1px solid #D5C3EF;
+}
+
+.fan-disclaimer p {
+  color: var(--garden-deep);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* FOOTER */
+
+footer {
+  background: rgba(255, 252, 242, 0.7);
+  border-top-color: #DDD0F0;
+  color: var(--garden-deep);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  body {
+    border-width: 6px;
+  }
+
+  .seo-intro {
+    padding: 25px 20px;
+    margin-top: 50px;
+  }
+
+  .seo-intro h2 {
+    font-size: 24px;
+  }
+}

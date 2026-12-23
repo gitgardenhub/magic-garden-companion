@@ -97,8 +97,9 @@ function AppContent() {
                 </h1>
 
                 <p className="intro">
-                  Your magical guide to growing, harvesting,
-                  and getting the most out of your garden.
+                  Not an official game tool. I'm just a fan of the game who wanted to build
+  a helpful little crop calculator. Then I guess things got a little out of
+  control. Hope you enjoy!
                 </p>
 
                 <div className="hero-buttons">
