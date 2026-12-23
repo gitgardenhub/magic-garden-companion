@@ -945,3 +945,10 @@ body {
     font-size: 10px;
   }
 }
+/* Crop database plant names */
+.crop-card-top h2 {
+  color: #54213f;
+  font-weight: 800;
+  font-size: 1.25rem;
+  opacity: 1;
+}

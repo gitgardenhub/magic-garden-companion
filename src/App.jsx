@@ -16,9 +16,9 @@ import PetAbilities from './PetAbilities'
 
 const pageInfo = {
   '/': {
-    title: 'Magic Garden Companion | Game Tools & Guides',
+    title: 'Magic Garden Calculator | Crop Values & Game Tools',
     description:
-      'Your Magic Garden game companion! Explore crop values, calculate harvest profits, discover pet abilities, and plan pet food.'
+      'Free Magic Garden calculator and companion! Calculate crop values, compare plant mutations, explore the crop database, find pet foods, and discover pet abilities.'
   },
   '/crop-database': {
     title: 'Magic Garden Crop Database | Crop Values & Information',
@@ -26,9 +26,9 @@ const pageInfo = {
       'Explore the Magic Garden crop database. Find crop values, sizes, harvest information, and other useful growing details.'
   },
   '/value-calculator': {
-    title: 'Magic Garden Value Calculator | Calculate Crop Values',
+    title: 'Magic Garden Crop Value Calculator | Plant Values & Mutations',
     description:
-      'Calculate your Magic Garden crop values and compare harvest profits using the Magic Garden Companion value calculator.'
+      'Calculate Magic Garden crop values with plant mutations, size multipliers, and bonuses. Find out exactly how much your crops are worth!'
   },
   '/pet-feeding': {
     title: 'Magic Garden Pet Feeding Calculator | Pet Food Planner',
@@ -89,7 +89,6 @@ function AppContent() {
           element={
             <main>
               <section className="hero">
-                
 
                 <h1>
                   Grow Something
@@ -131,6 +130,37 @@ function AppContent() {
                     ✨ Pet Abilities
                   </Link>
                 </div>
+
+                <section className="seo-intro">
+                  <h2>
+                    Free Magic Garden Calculator & Game Tools
+                  </h2>
+
+                  <p>
+                    Looking for a Magic Garden calculator?
+                    Use Magic Garden Companion to calculate
+                    crop values, explore plant mutations, and
+                    discover how much your harvest is worth.
+                  </p>
+
+                  <p>
+                    Browse our Magic Garden crop database,
+                    find the best foods for your pets, and
+                    explore pet abilities. Everything you need
+                    to make the most of your Magic Garden
+                    experience in one place!
+                  </p>
+                </section>
+
+                <section className="fan-disclaimer">
+                  <p>
+                    Not an official game tool. I am a fan of
+                    the game, and I wanted to build a helpful
+                    little crop calculator. Then I guess things
+                    got a little out of control. Hope you enjoy!
+                  </p>
+                </section>
+
               </section>
             </main>
           }

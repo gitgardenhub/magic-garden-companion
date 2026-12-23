@@ -22,29 +22,12 @@ const mutationOptions = [
   'Rainbow',
 ]
 
-// MUTATION REFERENCE VALUES
-const mutationMultipliers = {
-  Wet: 2,
-  Chilled: 2,
-  Frozen: 6,
-  Thunderstruck: 5,
-  Thundercharged: 7,
-  Dawnlit: 4,
-  Dawnbound: 7,
-  Amberlit: 6,
-  Amberbound: 10,
-  Gold: 25,
-  Rainbow: 50,
-}
-
 function CropCalculator() {
   const [selectedCrop, setSelectedCrop] = useState('')
   const [size, setSize] = useState(50)
   const [selectedMutations, setSelectedMutations] = useState([])
 
-  const crop = crops.find(
-    (item) => item.id === selectedCrop
-  )
+  const crop = crops.find((item) => item.id === selectedCrop)
 
   // CALCULATIONS
   const mutationResult =
@@ -62,6 +45,7 @@ function CropCalculator() {
 
   const totalHarvestValue =
     priceResult?.valid &&
+    mutationResult.valid &&
     harvestQuantity?.min != null &&
     harvestQuantity?.max != null
       ? {
@@ -99,7 +83,7 @@ function CropCalculator() {
     const totalSeconds = Number(seconds)
 
     if (totalSeconds < 60) {
-      return String(totalSeconds) + ' seconds'
+      return `${totalSeconds} seconds`
     }
 
     const days = Math.floor(totalSeconds / 86400)
@@ -108,9 +92,9 @@ function CropCalculator() {
 
     const parts = []
 
-    if (days > 0) parts.push(String(days) + 'd')
-    if (hours > 0) parts.push(String(hours) + 'h')
-    if (minutes > 0) parts.push(String(minutes) + 'm')
+    if (days > 0) parts.push(`${days}d`)
+    if (hours > 0) parts.push(`${hours}h`)
+    if (minutes > 0) parts.push(`${minutes}m`)
 
     return parts.join(' ')
   }
@@ -122,25 +106,10 @@ function CropCalculator() {
     }
 
     if (value.max != null && value.max !== value.min) {
-      return String(value.min) + '–' + String(value.max)
+      return `${value.min}–${value.max}`
     }
 
     return value.min
-  }
-
-  // FORMAT VERIFICATION STATUS
-  function formatVerification(status) {
-    if (status === 'verified') {
-      return '✓ Verified'
-    }
-
-    if (
-      status === 'wiki-enriched; gameplay values still unverified'
-    ) {
-      return '⚠ Wiki Data — Gameplay Unverified'
-    }
-
-    return '⚠ Needs Verification'
   }
 
   // SORT CROPS ALPHABETICALLY
@@ -153,7 +122,16 @@ function CropCalculator() {
 
       {/* PAGE HEADING */}
       <div className="database-heading">
+        <p className="eyebrow">
+          MAKE EVERY HARVEST COUNT
+        </p>
+
         <h1>💰 Crop Value Calculator</h1>
+
+        <p>
+          Discover what your crops are worth with different
+          sizes and mutations.
+        </p>
       </div>
 
       {/* CALCULATOR CARD */}
@@ -273,28 +251,39 @@ function CropCalculator() {
             <h2>💰 Your Harvest Details</h2>
 
             {/* FINAL SELLING PRICE */}
-            <h3>✨ Final Selling Price</h3>
+            <h3>✨ Selling Price</h3>
 
-            {priceResult?.valid ? (
+            {priceResult?.valid && mutationResult.valid ? (
               <>
                 <p className="result-value">
                   {formatPrice(priceResult.price)} Coins
                 </p>
 
                 <small>
-                  Base price × size multiplier × mutation multiplier.
+                  Value of one crop with the selected size and mutations.
                 </small>
               </>
             ) : (
-              <p className="result-value">
-                Unable to calculate
-              </p>
+              <>
+                <p className="result-value">
+                  Unable to calculate
+                </p>
+
+                {!mutationResult.valid && (
+                  <p>
+                    ⚠️ {mutationResult.errors.join(' ')}
+                  </p>
+                )}
+              </>
             )}
 
             <hr />
 
+            {/* CROP DETAILS */}
+            <h3>🌷 Crop Details</h3>
+
             <p>
-              <strong>Selected Crop:</strong>{' '}
+              <strong>Crop:</strong>{' '}
               {crop.name}
             </p>
 
@@ -312,38 +301,8 @@ function CropCalculator() {
 
             <hr />
 
-            {/* SIZE CALCULATION */}
-            <h3>📏 Crop Size Calculation</h3>
-
-            {sizeResult?.valid ? (
-              <>
-                <p>
-                  <strong>Size Multiplier:</strong>{' '}
-                  {sizeResult.multiplier.toFixed(3)}×
-                </p>
-
-                {sizeResult.weightKg != null && (
-                  <p>
-                    <strong>Estimated Crop Weight:</strong>{' '}
-                    {sizeResult.weightKg.toFixed(4)} kg
-                  </p>
-                )}
-
-                <small>
-                  Size scaling is calculated from the crop's
-                  base and maximum weight.
-                </small>
-              </>
-            ) : (
-              <p>
-                Crop size information unavailable.
-              </p>
-            )}
-
-            <hr />
-
-            {/* HARVEST INFORMATION */}
-            <h3>🌾 Harvest Information</h3>
+            {/* HARVEST DETAILS */}
+            <h3>🌾 Harvest Details</h3>
 
             <p>
               <strong>Crops Per Harvest:</strong>{' '}
@@ -362,88 +321,6 @@ function CropCalculator() {
                 : 'Unknown'}
             </p>
 
-            <p>
-              <strong>Maximum Size Multiplier:</strong>{' '}
-              {crop.maxSizeMultiplier != null
-                ? String(crop.maxSizeMultiplier) + '×'
-                : 'Unknown'}
-            </p>
-
-            <hr />
-
-            {/* DATA VERIFICATION */}
-            <h3>📋 Data Verification</h3>
-
-            <p>
-              <strong>Data Status:</strong>{' '}
-              <span className="verification-badge">
-                {formatVerification(crop.verification?.status)}
-              </span>
-            </p>
-
-            <p>
-              <strong>Source:</strong>{' '}
-              {crop.verification?.source || 'Not recorded'}
-            </p>
-
-            <p>
-              <strong>Last Verified:</strong>{' '}
-              {crop.verification?.lastVerified || 'Unknown'}
-            </p>
-
-            {/* DATA ISSUES */}
-            {crop.dataIssues?.length > 0 && (
-              <>
-                <hr />
-
-                <h3>⚠️ Data Notes</h3>
-
-                {crop.dataIssues.map((issue, index) => (
-                  <p key={index}>
-                    {issue}
-                  </p>
-                ))}
-              </>
-            )}
-
-            <hr />
-
-            {/* MUTATION CALCULATION */}
-            <h3>✨ Mutation Calculation</h3>
-
-            {mutationResult.valid ? (
-              <p>
-                <strong>Mutation Multiplier:</strong>{' '}
-                {mutationResult.multiplier}×
-              </p>
-            ) : (
-              <>
-                <p>⚠️ Invalid mutation combination:</p>
-
-                {mutationResult.errors.map((error, index) => (
-                  <p key={index}>
-                    {error}
-                  </p>
-                ))}
-              </>
-            )}
-
-            {/* INDIVIDUAL MUTATION REFERENCES */}
-            {selectedMutations.length > 0 && (
-              <>
-                <hr />
-
-                <h3>Mutation Reference Values</h3>
-
-                {selectedMutations.map((mutation) => (
-                  <p key={mutation}>
-                    {mutation}:{' '}
-                    {mutationMultipliers[mutation]}×
-                  </p>
-                ))}
-              </>
-            )}
-
             <hr />
 
             {/* TOTAL HARVEST VALUE */}
@@ -455,7 +332,7 @@ function CropCalculator() {
                   {formatPrice(totalHarvestValue.min)}
 
                   {totalHarvestValue.max !== totalHarvestValue.min
-                    ? ' – ' + formatPrice(totalHarvestValue.max)
+                    ? ` – ${formatPrice(totalHarvestValue.max)}`
                     : ''}
 
                   {' '}Coins

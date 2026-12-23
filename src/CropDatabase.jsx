@@ -1,181 +1,270 @@
-import { useEffect } from 'react'
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Link,
-  useLocation,
-  useNavigate
-} from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { crops } from './crops'
 
-import './App.css'
-import CropDatabase from './CropDatabase'
-import CropCalculator from './CropCalculator'
-import PetFeedingPlanner from './PetFeedingPlanner'
-import PetAbilities from './PetAbilities'
+// Pet food data from PetFeedingPlanner.jsx
+const petGroups = {
+  'Common Egg': [
+    { name: 'Worm', foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe'] },
+    { name: 'Snail', foods: ['Tomato', 'Chrysanthemum', 'Daffodil', 'Corn', 'Blueberry'] },
+    { name: 'Bee', foods: ['Strawberry', 'Lily', 'Chrysanthemum', 'Daffodil', 'Blueberry'] }
+  ],
 
-const pageInfo = {
-  '/': {
-    title: 'Magic Garden Companion | Game Tools & Guides',
-    description:
-      'Magic Garden Companion features a crop database, value calculator, pet feeding planner, and pet abilities guide.'
-  },
-  '/crop-database': {
-    title: 'Magic Garden Crop Database | Crop Values & Information',
-    description:
-      'Explore crop values, seed prices, harvest types, and growing information in the Magic Garden crop database.'
-  },
-  '/value-calculator': {
-    title: 'Magic Garden Value Calculator | Calculate Crop Values',
-    description:
-      'Calculate Magic Garden crop values and compare potential harvest profits.'
-  },
-  '/pet-feeding': {
-    title: 'Magic Garden Pet Feeding Calculator | Pet Food Planner',
-    description:
-      'Explore pet food requirements and plan feeding needs for your Magic Garden pets.'
-  },
-  '/pet-abilities': {
-    title: 'Magic Garden Pet Abilities | Pet Ability Database',
-    description:
-      'Explore Magic Garden pet abilities and discover what your pets can do.'
-  }
+  'Uncommon Egg': [
+    { name: 'Chicken', foods: ['Aloe', 'Watermelon', 'Pumpkin', 'Corn'] },
+    { name: 'Bunny', foods: ['Carrot', 'Strawberry', 'Apple', 'Tulip', 'Blueberry'] },
+    { name: 'Dragonfly', foods: ['Apple', 'Tulip', 'Echeveria'] }
+  ],
+
+  'Rare Egg': [
+    { name: 'Pig', foods: ['Watermelon', 'Mushroom', 'Pumpkin', 'Bamboo', 'Eggplant'] },
+    { name: 'Cow', foods: ['Coconut', 'Banana', 'Mushroom', "Burro's Tail"] },
+    { name: 'Turkey', foods: ['Fava Bean', 'Corn', 'Squash'] }
+  ],
+
+  'Snow / Winter Egg': [
+    { name: 'Snow Fox', foods: ['Echeveria', 'Grape', 'Squash'] },
+    { name: 'Stoat', foods: ['Cactus', 'Banana', 'Pepper'] },
+    { name: 'Caribou', foods: ['Camellia', 'Mushroom', "Burro's Tail"] }
+  ],
+
+  'Legendary Egg': [
+    { name: 'Squirrel', foods: ['Banana', 'Pumpkin', 'Grape'] },
+    { name: 'Turtle', foods: ['Watermelon', 'Bamboo', "Burro's Tail", 'Pepper'] },
+    { name: 'Goat', foods: ['Coconut', 'Camellia', 'Pumpkin', 'Pepper', 'Passion Fruit'] }
+  ],
+
+  'Dawn Egg': [
+    { name: 'Sheep', foods: ['Fava Bean', 'Cabbage', 'Clover', 'Four-Leaf Clover'] },
+    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
+    { name: 'Ostrich', foods: ['Peach', 'Violet Cort', 'Date', 'Eggplant'] }
+  ],
+
+  'Horse Egg': [
+    { name: 'Pony', foods: ['Pear', 'Coconut', 'Beet'] },
+    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
+    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] }
+  ],
+
+  'Thunder Egg': [
+    { name: 'Bat', foods: ['Delphinium', 'Cabbage', 'Clover'] },
+    { name: 'Platypus', foods: ['Pear', 'Leek', 'Cattail'] },
+    { name: 'Thunder Wolf', foods: ['Dragon Fruit', 'Date', 'Prickly Pear'] }
+  ],
+
+  'Spooky Egg': [
+    { name: 'Snake', foods: ['Cactus', 'Prickly Pear', 'Cardoon', 'Foxfire'] },
+    { name: 'Moth', foods: ['Lily', 'Saffron', 'Lavender', 'Ghost Plant'] },
+    { name: 'Toad', foods: ['Leek', 'Habanero', 'Persimmon', 'Deadly Nightshade'] }
+  ],
+
+  'Mythical Egg': [
+    { name: 'Butterfly', foods: ['Lily', 'Grape', 'Daffodil', 'Lemon', 'Sunflower'] },
+    { name: 'Peacock', foods: ['Cactus', 'Sunflower', 'Lychee'] },
+    { name: 'Capybara', foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee'] }
+  ],
+
+  'Amber Egg': [
+    { name: 'Rooster', foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero'] },
+    { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
+    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
+    { name: 'Phoenix', foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold'] }
+  ]
 }
 
-function AppContent() {
-  const location = useLocation()
-  const navigate = useNavigate()
+// Build a list of animals that eat each crop.
+const animalsByFood = {}
 
-  useEffect(() => {
-    const info = pageInfo[location.pathname] || pageInfo['/']
+Object.values(petGroups).forEach(pets => {
+  pets.forEach(pet => {
+    pet.foods.forEach(food => {
+      if (!animalsByFood[food]) {
+        animalsByFood[food] = []
+      }
 
-    document.title = info.title
+      if (!animalsByFood[food].includes(pet.name)) {
+        animalsByFood[food].push(pet.name)
+      }
+    })
+  })
+})
 
-    let description = document.querySelector(
-      'meta[name="description"]'
-    )
+// Alphabetize animal names.
+Object.values(animalsByFood).forEach(animals => {
+  animals.sort((a, b) => a.localeCompare(b))
+})
 
-    if (!description) {
-      description = document.createElement('meta')
-      description.name = 'description'
-      document.head.appendChild(description)
+function formatPrice(value) {
+  if (value == null) return 'Unknown'
+  return `${value.toLocaleString('en-US')} coins`
+}
+
+function CropDatabase() {
+  const [search, setSearch] = useState('')
+  const [harvestFilter, setHarvestFilter] = useState('all')
+
+  // Filter crops and always display them alphabetically.
+  const filteredCrops = useMemo(() => {
+    let result = [...crops]
+
+    if (search.trim()) {
+      const query = search.toLowerCase().trim()
+
+      result = result.filter(crop =>
+        crop.name.toLowerCase().includes(query)
+      )
     }
 
-    description.content = info.description
-  }, [location.pathname])
+    if (harvestFilter !== 'all') {
+      result = result.filter(crop =>
+        crop.harvestType?.toLowerCase() === harvestFilter
+      )
+    }
+
+    return result.sort((a, b) =>
+      a.name.localeCompare(b.name)
+    )
+  }, [search, harvestFilter])
+
+  const source = crops.find(crop => crop.verification?.source)
+    ?.verification?.source
+
+  const lastVerified = crops.find(crop => crop.verification?.lastVerified)
+    ?.verification?.lastVerified
 
   return (
-    <div className="app">
-      <header className="header">
-        <div
-          className="logo"
-          onClick={() => navigate('/')}
-          style={{ cursor: 'pointer' }}
+    <main className="database-page">
+
+      <section className="database-heading">
+        <h1>🌱 Crop Database</h1>
+        <p>Explore crops, seed prices, and pet food favorites.</p>
+      </section>
+
+      {/* SEARCH AND FILTERS */}
+      <div className="database-controls">
+
+        <input
+          className="database-search"
+          type="text"
+          list="crop-options"
+          placeholder="Search or select a crop..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          aria-label="Search or select a crop"
+        />
+
+        <datalist id="crop-options">
+          {[...crops]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map(crop => (
+              <option key={crop.id} value={crop.name} />
+            ))}
+        </datalist>
+
+        <select
+          value={harvestFilter}
+          onChange={e => setHarvestFilter(e.target.value)}
+          aria-label="Filter by harvest type"
         >
-          🌸 Magic Garden Companion
+          <option value="all">All Harvest Types</option>
+          <option value="single">Single Harvest</option>
+          <option value="multiple">Multiple Harvest</option>
+        </select>
+
+      </div>
+
+      <div className="database-count">
+        Showing {filteredCrops.length} of {crops.length} crops
+      </div>
+
+      {/* CROP CARDS */}
+      {filteredCrops.length > 0 ? (
+
+        <div className="crop-grid">
+
+          {filteredCrops.map(crop => {
+            const animals = animalsByFood[crop.name] || []
+
+            return (
+              <article className="crop-card" key={crop.id}>
+
+                <div className="crop-card-top">
+                  <h2>{crop.name}</h2>
+
+                  <span className="status">
+                    {crop.harvestType || 'Unknown'}
+                  </span>
+                </div>
+
+                <div className="crop-details">
+
+                  <p>
+                    <strong>Seed Price:</strong>
+                    {' '}{formatPrice(crop.seedPrice)}
+                  </p>
+
+                  <p>
+                    <strong>Seed Source:</strong>
+                    {' '}{crop.seedSource || 'Unknown'}
+                  </p>
+
+                </div>
+
+                {crop.notes && (
+                  <p className="crop-notes">
+                    {crop.notes}
+                  </p>
+                )}
+
+                {crop.dataIssues?.length > 0 && (
+                  <p className="crop-notes">
+                    Data note: {crop.dataIssues.join(' ')}
+                  </p>
+                )}
+
+                <div className="crop-animals">
+
+                  <strong>🐾 Animals that eat this:</strong>
+
+                  {animals.length > 0 ? (
+                    <div className="animal-tags">
+                      {animals.join(', ')}
+                    </div>
+                  ) : (
+                    <p>No listed pets eat this crop.</p>
+                  )}
+
+                </div>
+
+              </article>
+            )
+          })}
+
         </div>
 
-        <button
-          className="home-button"
-          onClick={() => navigate('/')}
-        >
-          🏡 Home
-        </button>
-      </header>
+      ) : (
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <main>
-              <section className="hero">
-                <h1>
-                  Grow Something
-                  <br />
-                  <span>Wonderful.</span>
-                </h1>
+        <div className="empty-state">
+          <p>No crops found. Try another search.</p>
+        </div>
 
-                <div className="hero-buttons">
-                  <Link
-                    to="/crop-database"
-                    className="primary-button"
-                  >
-                    🌱 Crop Database
-                  </Link>
+      )}
 
-                  <Link
-                    to="/value-calculator"
-                    className="primary-button"
-                  >
-                    💰 Value Calculator
-                  </Link>
+      {/* SHARED DATA VERIFICATION NOTE */}
+      <div className="database-data-note">
 
-                  <Link
-                    to="/pet-feeding"
-                    className="primary-button"
-                  >
-                    🐾 Pet Food
-                  </Link>
+        <p>
+          <strong>Data verification:</strong> Wiki-enriched data;
+          gameplay values have not all been independently verified.
+        </p>
 
-                  <Link
-                    to="/pet-abilities"
-                    className="primary-button"
-                  >
-                    ✨ Pet Abilities
-                  </Link>
-                </div>
-              </section>
-            </main>
-          }
-        />
+        {source && <p>Source: {source}</p>}
 
-        <Route
-          path="/crop-database"
-          element={<CropDatabase />}
-        />
+        {lastVerified && <p>Last checked: {lastVerified}</p>}
 
-        <Route
-          path="/value-calculator"
-          element={<CropCalculator />}
-        />
+      </div>
 
-        <Route
-          path="/pet-feeding"
-          element={<PetFeedingPlanner />}
-        />
-
-        <Route
-          path="/pet-abilities"
-          element={<PetAbilities />}
-        />
-
-        <Route
-          path="*"
-          element={<NavigateHome />}
-        />
-      </Routes>
-
-      <footer>Made with a little bit of magic ✨</footer>
-    </div>
+    </main>
   )
 }
 
-function NavigateHome() {
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    navigate('/', { replace: true })
-  }, [navigate])
-
-  return null
-}
-
-function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
-  )
-}
-
-export default App
+export default CropDatabase
