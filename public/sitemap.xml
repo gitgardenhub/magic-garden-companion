@@ -5,4 +5,20 @@
     <loc>https://magic-garden-companion.vercel.app/</loc>
   </url>
 
+  <url>
+    <loc>https://magic-garden-companion.vercel.app/crop-database</loc>
+  </url>
+
+  <url>
+    <loc>https://magic-garden-companion.vercel.app/value-calculator</loc>
+  </url>
+
+  <url>
+    <loc>https://magic-garden-companion.vercel.app/pet-feeding</loc>
+  </url>
+
+  <url>
+    <loc>https://magic-garden-companion.vercel.app/pet-abilities</loc>
+  </url>
+
 </urlset>
