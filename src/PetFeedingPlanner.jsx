@@ -61,7 +61,7 @@ const petGroups = {
     { name: 'Capybara', foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee'] }
   ],
 
-    'Amber Egg': [
+  'Amber Egg': [
     { name: 'Rooster', foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero'] },
     { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
     { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
@@ -144,13 +144,15 @@ function PetFeedingPlanner() {
   // Find all animals that eat the selected food.
   const animalsForSelectedFood = selectedFood
     ? Object.entries(petGroups)
-        .map(([egg, pets]) => ({
-          egg,
-          animals: pets.filter(pet =>
-            pet.foods.includes(selectedFood)
-          )
-        }))
-        .filter(group => group.animals.length > 0)
+        .flatMap(([egg, pets]) =>
+          pets
+            .filter(pet => pet.foods.includes(selectedFood))
+            .map(animal => ({
+              ...animal,
+              egg
+            }))
+        )
+        .sort((a, b) => a.name.localeCompare(b.name))
     : []
 
   function addPet() {
@@ -293,39 +295,45 @@ function PetFeedingPlanner() {
                 🐾 Animals that eat {selectedFood}
               </h3>
 
-              {animalsForSelectedFood.map(group => (
-                <div
-                  key={group.egg}
-                  style={{ marginTop: '16px' }}
-                >
-
-                  <h4>{group.egg}</h4>
-
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: '10px',
+                  marginTop: '16px'
+                }}
+              >
+                {animalsForSelectedFood.map((animal, index) => (
                   <div
+                    key={`${animal.egg}-${animal.name}-${index}`}
                     style={{
                       display: 'flex',
-                      flexWrap: 'wrap',
-                      gap: '8px'
+                      flexDirection: 'column',
+                      gap: '3px',
+                      padding: '10px 14px',
+                      borderRadius: '12px',
+                      background: '#fce8f2',
+                      color: '#7c3860',
+                      minWidth: '120px'
                     }}
                   >
-                    {group.animals.map((animal, index) => (
-                      <span
-                        key={`${animal.name}-${index}`}
-                        style={{
-                          padding: '8px 12px',
-                          borderRadius: '20px',
-                          background: '#fce8f2',
-                          color: '#7c3860',
-                          fontWeight: '600'
-                        }}
-                      >
-                        🐾 {animal.name}
-                      </span>
-                    ))}
-                  </div>
+                    <span style={{ fontWeight: '700' }}>
+                      🐾 {animal.name}
+                    </span>
 
-                </div>
-              ))}
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: '400',
+                        opacity: '0.75',
+                        paddingLeft: '22px'
+                      }}
+                    >
+                      {animal.egg}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
             </div>
           )}
