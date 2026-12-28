@@ -1,8 +1,8 @@
 // Magic Garden crop database
-// Wiki research checked 2026-11-11.
+// Wiki research checked 2026-12-28.
 // Times are seconds. Unknown/unlisted values remain null.
 
-const source = "Magic Garden Wiki — Crops, Seed Shop, Multipliers (accessed 2026-11-11)";
+const source = "Magic Garden Wiki — Crops, Seed Shop, Multipliers (accessed 2026-12-28)";
 
 const rawCrops = [
   ["carrot", "Carrot", 10, 20, 3, "Single", "Seed Shop"],
@@ -33,6 +33,17 @@ const rawCrops = [
   ["pear", "Pear", 6000, 3000, 2, "Multiple", "Seed Shop"],
   ["gentian", "Gentian", 9000, 10000, 3, "Single", "Seed Shop"],
   ["lavender", "Lavender", 10000, 20000, 3, "Single", "Dawn Shop"],
+
+  // Winter crops
+  ["potato", "Potato", 400, 2000, 3, "Single", "Snow Shop"],
+  ["scrub-fir", "Scrub Fir", 5000, 7000, 2, "Patch", "Snow Shop"],
+  ["decorated-scrub-fir", "Decorated Scrub Fir", 5000, 88888, 2, "Patch", "Rare variant from Scrub Fir Cone", "Variant; shared seed cost"],
+  ["douglas-fir", "Douglas Fir", 30000, 200000, 3.5, "Single", "Snow Shop"],
+  ["black-truffle", "Black Truffle", 45000, 150000, 3, "Single", "Snow Shop"],
+  ["enoki", "Enoki", 900000, 400000, 3, "Patch", "Snow Shop"],
+  ["velvet-enoki", "Velvet Enoki", 900000, 6000000, 3, "Patch", "Rare variant from Enoki Spore", "Variant; shared seed cost"],
+  ["holly", "Holly", 10000000, 15000, 2, "Multiple", "Snow Shop"],
+
   ["coconut", "Coconut", 10000, 12000, 3, "Multiple", "Seed Shop"],
   ["pine-tree", "Pine Tree", 12000, 75000, 3.5, "Single", "Snow Shop"],
   ["banana", "Banana", 15000, 1750, 1.7, "Multiple", "Seed Shop (server ID restriction)"],
@@ -83,8 +94,6 @@ const rawCrops = [
 // Each tuple:
 // [baseWeightKg, maxWeightKg, cropGrowTimeSec, plantMatureTimeSec,
 //  slots, creditPrice, stockChancePercent, stockSizeRange].
-//
-// For slots, an array means [minimum, normal maximum, maximum with boost].
 
 const details = {
   carrot: [0.1,0.3,4,null,1,7,100,[6,25]],
@@ -96,8 +105,8 @@ const details = {
   "four-leaf-clover": [0.01,0.03,360,null,[7,11,15],26,null,null],
   rose: [0.01,0.04,300,null,1,27,null,null],
   delphinium: [0.02,0.06,25,null,1,30,null,null],
-  snowdrop: [0.01,0.0185,150,null,[4,6,12],40,null,null],
-  "double-snowdrop": [0.01,0.0185,150,null,[4,6,12],40,null,null],
+  snowdrop: [0.01,0.0185,125,null,[4,6,12],40,null,null],
+  "double-snowdrop": [0.01,0.0185,125,null,[4,6,12],40,null,null],
   "fava-bean": [0.03,0.09,360,900,8,30,75,[2,5]],
   blueberry: [0.01,0.02,33,105,5,49,75,[1,5]],
   apple: [0.18,0.36,1800,79200,7,67,50,[1,2]],
@@ -160,20 +169,70 @@ const details = {
   starweaver: [10,20,165600,86400,1,1000,0.035,[1,1]],
   dawnbinder: [6,15,165600,86400,1,1129,null,null],
   moonbinder: [2,4,165600,86400,3,1249,null,null],
+
+  // Winter crop details
+  potato: [null,null,120,null,1,29,null,null],
+  "scrub-fir": [null,null,180,null,[2,3,5],49,null,null],
+  "decorated-scrub-fir": [null,null,180,null,[2,3,5],49,null,null],
+  "douglas-fir": [null,null,79200,null,1,129,null,null],
+  "black-truffle": [null,null,180,null,1,149,null,null],
+  enoki: [null,null,79200,null,[3,5,10],599,null,null],
+  "velvet-enoki": [null,null,null,null,[3,5,10],599,null,null],
+  holly: [null,null,300,79200,14,750,null,null],
 };
 
 const issuesById = {
-  clover: ["Current Crops page lists credit price 26; older/historic listing differs."],
-  "four-leaf-clover": ["Variant shares Clover seed cost. Availability fields are inherited from Clover and should be gameplay-checked."],
-  "double-snowdrop": ["Variant shares Snowdrop seed cost. Availability fields are inherited from Snowdrop and should be gameplay-checked."],
-  "purple-daisy": ["Variant shares Daisy seed cost. Availability fields are inherited from Daisy and should be gameplay-checked."],
-  "variegated-cattail": ["Variant shares Cattail seed cost. Availability fields are inherited from Cattail and should be gameplay-checked."],
-  camellia: ["Crops page lists max scale 2.5; Multipliers page's multiplier table says 3, but its weight ratio is 2.5. Existing value 2.5 retained."],
-  squash: ["Crops page lists max scale 2.5; Multipliers page's multiplier table says 3, but its weight ratio is 2.5. Existing value 2.5 retained."],
-  habanero: ["Seed price differs between Crops and Seed Shop pages; existing rawCrops value retained."],
-  poinsettia: ["Multipliers page lists conflicting seed/base-sell figures; existing rawCrops values retained."],
-  "deadly-nightshade": ["Credit price and stock details were not confirmed in the retrieved current shop tables."],
-  carrot: ["Plant mature time is not applicable for this single-harvest crop."],
+  potato: [
+    "The Crops table lists a 2-minute grow time; the individual Potato page lists 25 seconds. The table value is used pending clarification."
+  ],
+  "scrub-fir": [
+    "The Crops table lists a 4-minute-30-second grow time, while the individual page lists 3 minutes. The individual-page value is currently used."
+  ],
+  "decorated-scrub-fir": [
+    "Rare variant of Scrub Fir; shares its seed and patch slot values."
+  ],
+  enoki: [
+    "The Crops table lists a 22-hour grow time, while the individual Enoki page currently shows 0 minutes. The table value is used pending clarification."
+  ],
+  "velvet-enoki": [
+    "Rare variant of Enoki; the wiki's grow-time field is malformed/inconsistent, so it remains unknown."
+  ],
+  holly: [
+    "The Crops table lists a 5-minute-37.5-second grow time; other wiki renderings have shown a different value."
+  ],
+  clover: [
+    "Current Crops page lists credit price 26; older/historic listing differs."
+  ],
+  "four-leaf-clover": [
+    "Variant shares Clover seed cost. Availability fields are inherited from Clover and should be gameplay-checked."
+  ],
+  "double-snowdrop": [
+    "Variant shares Snowdrop seed cost. Availability fields are inherited from Snowdrop and should be gameplay-checked."
+  ],
+  "purple-daisy": [
+    "Variant shares Daisy seed cost. Availability fields are inherited from Daisy and should be gameplay-checked."
+  ],
+  "variegated-cattail": [
+    "Variant shares Cattail seed cost. Availability fields are inherited from Cattail and should be gameplay-checked."
+  ],
+  camellia: [
+    "Crops page lists max scale 2.5; Multipliers page's multiplier table says 3, but its weight ratio is 2.5. Existing value 2.5 retained."
+  ],
+  squash: [
+    "Crops page lists max scale 2.5; Multipliers page's multiplier table says 3, but its weight ratio is 2.5. Existing value 2.5 retained."
+  ],
+  habanero: [
+    "Seed price differs between Crops and Seed Shop pages; existing rawCrops value retained."
+  ],
+  poinsettia: [
+    "Multipliers page lists conflicting seed/base-sell figures; existing rawCrops values retained."
+  ],
+  "deadly-nightshade": [
+    "Credit price and stock details were not confirmed in the retrieved current shop tables."
+  ],
+  carrot: [
+    "Plant mature time is not applicable for this single-harvest crop."
+  ],
 };
 
 function normalizeSlots(value) {
@@ -192,8 +251,9 @@ function normalizeSlots(value) {
     max: value,
     maxWithBoost: value,
   };
-}function normalizeCropsPerHarvest(harvestType, slotValues) {
+}
 
+function normalizeCropsPerHarvest(harvestType, slotValues) {
   // Single-harvest plants produce one crop.
   if (harvestType === "Single") {
     return { min: 1, max: 1 };
@@ -270,7 +330,7 @@ export const crops = rawCrops.map(
       verification: {
         status: "wiki-enriched; gameplay values still unverified",
         source,
-        lastVerified: "2026-11-11",
+        lastVerified: "2026-12-28",
       },
     };
   }

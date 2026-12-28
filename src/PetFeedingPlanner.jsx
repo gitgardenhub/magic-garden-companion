@@ -61,11 +61,17 @@ const petGroups = {
     { name: 'Capybara', foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee'] }
   ],
 
-  'Amber Egg': [
+    'Amber Egg': [
     { name: 'Rooster', foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero'] },
     { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
     { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
     { name: 'Phoenix', foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold'] }
+  ],
+
+  'Frostlight Egg': [
+    { name: 'Hedgehog', foods: ['Apple', 'Beet', 'Snowdrop', 'Potato'] },
+    { name: 'Puffin', foods: ['Gentian', 'Poinsettia', 'Leek', 'Holly'] },
+    { name: 'Muskox', foods: ['Pine Tree', 'Mushroom', 'Cardoon', 'Douglas Fir'] }
   ]
 }
 

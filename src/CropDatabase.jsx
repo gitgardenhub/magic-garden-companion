@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { crops } from './crops'
 
-// Pet food data from PetFeedingPlanner.jsx
+// Pet food data, checked against the Magic Garden Wiki.
 const petGroups = {
   'Common Egg': [
     { name: 'Worm', foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe'] },
@@ -68,6 +68,12 @@ const petGroups = {
     { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
     { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
     { name: 'Phoenix', foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold'] }
+  ],
+
+  'Frostlight Egg': [
+    { name: 'Hedgehog', foods: ['Apple', 'Beet', 'Snowdrop', 'Potato'] },
+    { name: 'Puffin', foods: ['Gentian', 'Poinsettia', 'Leek', 'Holly'] },
+    { name: 'Muskox', foods: ['Pine Tree', 'Mushroom', 'Cardoon', 'Douglas Fir'] }
   ]
 }
 
@@ -135,8 +141,11 @@ function CropDatabase() {
     <main className="database-page">
 
       <section className="database-heading">
-        <h1>🌱 Crop Database</h1>
-        <p>Explore crops, seed prices, and pet food favorites.</p>
+        <h1>🌱 Magic Garden Crop Database</h1>
+        <p>
+          Explore Magic Garden crop prices, harvest types, seed sources,
+          and which pets eat each crop.
+        </p>
       </section>
 
       {/* SEARCH AND FILTERS */}
@@ -168,6 +177,7 @@ function CropDatabase() {
           <option value="all">All Harvest Types</option>
           <option value="single">Single Harvest</option>
           <option value="multiple">Multiple Harvest</option>
+          <option value="patch">Patch Harvest</option>
         </select>
 
       </div>
