@@ -1,442 +1,353 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { allFoods, allPets, petsByFood } from './pets'
+import { AnimatedPaw, PawIcon, SproutIcon } from './Icons'
+import SearchableSelect from './SearchableSelect'
 
-const petGroups = {
-  'Common Egg': [
-    { name: 'Worm', foods: ['Carrot', 'Strawberry', 'Tomato', 'Apple', 'Aloe'] },
-    { name: 'Snail', foods: ['Tomato', 'Chrysanthemum', 'Daffodil', 'Corn', 'Blueberry'] },
-    { name: 'Bee', foods: ['Strawberry', 'Lily', 'Chrysanthemum', 'Daffodil', 'Blueberry'] }
-  ],
+const MAX_PET_SLOTS = 6
 
-  'Uncommon Egg': [
-    { name: 'Chicken', foods: ['Aloe', 'Watermelon', 'Pumpkin', 'Corn'] },
-    { name: 'Bunny', foods: ['Carrot', 'Strawberry', 'Apple', 'Tulip', 'Blueberry'] },
-    { name: 'Dragonfly', foods: ['Apple', 'Tulip', 'Echeveria'] }
-  ],
+const petMap = new Map(allPets.map((pet) => [pet.name, pet]))
 
-  'Rare Egg': [
-    { name: 'Pig', foods: ['Watermelon', 'Mushroom', 'Pumpkin', 'Bamboo', 'Eggplant'] },
-    { name: 'Cow', foods: ['Coconut', 'Banana', 'Mushroom', "Burro's Tail"] },
-    { name: 'Turkey', foods: ['Fava Bean', 'Corn', 'Squash'] }
-  ],
-
-  'Snow / Winter Egg': [
-    { name: 'Snow Fox', foods: ['Echeveria', 'Grape', 'Squash'] },
-    { name: 'Stoat', foods: ['Cactus', 'Banana', 'Pepper'] },
-    { name: 'Caribou', foods: ['Camellia', 'Mushroom', "Burro's Tail"] }
-  ],
-
-  'Legendary Egg': [
-    { name: 'Squirrel', foods: ['Banana', 'Pumpkin', 'Grape'] },
-    { name: 'Turtle', foods: ['Watermelon', 'Bamboo', "Burro's Tail", 'Pepper'] },
-    { name: 'Goat', foods: ['Coconut', 'Camellia', 'Pumpkin', 'Pepper', 'Passion Fruit'] }
-  ],
-
-  'Dawn Egg': [
-    { name: 'Sheep', foods: ['Fava Bean', 'Cabbage', 'Clover', 'Four-Leaf Clover'] },
-    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
-    { name: 'Ostrich', foods: ['Peach', 'Violet Cort', 'Date', 'Eggplant'] }
-  ],
-
-  'Horse Egg': [
-    { name: 'Pony', foods: ['Pear', 'Coconut', 'Beet'] },
-    { name: 'Horse', foods: ['Gentian', 'Echeveria', 'Squash'] },
-    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] }
-  ],
-
-  'Thunder Egg': [
-    { name: 'Bat', foods: ['Delphinium', 'Cabbage', 'Clover'] },
-    { name: 'Platypus', foods: ['Pear', 'Leek', 'Cattail'] },
-    { name: 'Thunder Wolf', foods: ['Dragon Fruit', 'Date', 'Prickly Pear'] }
-  ],
-
-  'Spooky Egg': [
-    { name: 'Snake', foods: ['Cactus', 'Prickly Pear', 'Cardoon', 'Foxfire'] },
-    { name: 'Moth', foods: ['Lily', 'Saffron', 'Lavender', 'Ghost Plant'] },
-    { name: 'Toad', foods: ['Leek', 'Habanero', 'Persimmon', 'Deadly Nightshade'] }
-  ],
-
-  'Mythical Egg': [
-    { name: 'Butterfly', foods: ['Lily', 'Grape', 'Daffodil', 'Lemon', 'Sunflower'] },
-    { name: 'Peacock', foods: ['Cactus', 'Sunflower', 'Lychee'] },
-    { name: 'Capybara', foods: ['Passion Fruit', 'Dragon Fruit', 'Lemon', 'Lychee'] }
-  ],
-
-  'Amber Egg': [
-    { name: 'Rooster', foods: ['Corn', 'Daisy', 'Cardoon', 'Habanero'] },
-    { name: 'Red Fox', foods: ['Peach', 'Violet Cort', 'Prickly Pear', 'Persimmon'] },
-    { name: 'Fire Horse', foods: ['Cacao', 'Poinsettia', 'Dragon Fruit'] },
-    { name: 'Phoenix', foods: ['Cacao', 'Dragon Fruit', 'Saffron', 'Milkcap', 'Marigold'] }
-  ],
-
-  'Frostlight Egg': [
-    { name: 'Hedgehog', foods: ['Apple', 'Beet', 'Snowdrop', 'Potato'] },
-    { name: 'Puffin', foods: ['Gentian', 'Poinsettia', 'Leek', 'Holly'] },
-    { name: 'Muskox', foods: ['Pine Tree', 'Mushroom', 'Cardoon', 'Douglas Fir'] }
-  ]
+function formatEggs(eggs) {
+  return Array.isArray(eggs) && eggs.length > 0 ? eggs.join(' · ') : ''
 }
 
-// Combine pets that can hatch from multiple eggs.
-const petMap = new Map()
-
-Object.entries(petGroups).forEach(([egg, pets]) => {
-  pets.forEach(pet => {
-    if (!petMap.has(pet.name)) {
-      petMap.set(pet.name, {
-        ...pet,
-        eggs: [egg]
-      })
-    } else {
-      petMap.get(pet.name).eggs.push(egg)
-    }
-  })
-})
-
-const allPets = Array.from(petMap.values()).sort(
-  (a, b) => a.name.localeCompare(b.name)
-)
-
-// Create a complete list of unique foods.
-const allFoods = [
-  ...new Set(
-    Object.values(petGroups).flatMap(pets =>
-      pets.flatMap(pet => pet.foods)
-    )
-  )
-].sort((a, b) => a.localeCompare(b))
-
 function PetFeedingPlanner() {
-  const [petSlots, setPetSlots] = useState([
-    { id: 1, pet: '' }
-  ])
-
-  const [nextId, setNextId] = useState(2)
-  const [availableFoods, setAvailableFoods] = useState([])
+  const [mode, setMode] = useState('pet')
+  const [petSlots, setPetSlots] = useState([''])
   const [selectedFood, setSelectedFood] = useState('')
 
-  const selectedPets = petSlots
-    .filter(slot => slot.pet)
-    .map(slot => ({
-      ...allPets.find(pet => pet.name === slot.pet),
-      id: slot.id
-    }))
+  const activePets = useMemo(() => {
+    const uniqueNames = [...new Set(petSlots.filter(Boolean))]
+    return uniqueNames.map((name) => petMap.get(name)).filter(Boolean)
+  }, [petSlots])
 
-  // Combine selected pet diets without duplicate plants.
-  const foodMap = {}
+  const combinedFoods = useMemo(() => {
+    if (activePets.length === 0) return []
 
-  selectedPets.forEach(pet => {
-    pet.foods.forEach(food => {
-      if (!foodMap[food]) {
-        foodMap[food] = []
-      }
-
-      foodMap[food].push(pet.name)
+    const counts = new Map()
+    activePets.forEach((pet) => {
+      pet.foods.forEach((food) => {
+        if (!counts.has(food)) {
+          counts.set(food, { food, eatenBy: [] })
+        }
+        counts.get(food).eatenBy.push(pet.name)
+      })
     })
-  })
 
-  const foodList = Object.keys(foodMap).sort()
+    return [...counts.values()].sort((a, b) => {
+      if (b.eatenBy.length !== a.eatenBy.length) {
+        return b.eatenBy.length - a.eatenBy.length
+      }
+      return a.food.localeCompare(b.food)
+    })
+  }, [activePets])
 
-  const coveredCount = foodList.filter(
-    food => availableFoods.includes(food)
+  const foodOptions = useMemo(
+    () =>
+      allFoods.map((food) => {
+        const count = (petsByFood[food] || []).length
+        return {
+          value: food,
+          label: food,
+          meta: `${count} ${count === 1 ? 'pet' : 'pets'}`,
+        }
+      }),
+    []
+  )
+
+  const petsForSelectedFood = useMemo(() => {
+    if (!selectedFood) return []
+    return petsByFood[selectedFood] || []
+  }, [selectedFood])
+
+  function handleSlotChange(index, value) {
+    setPetSlots((prev) => prev.map((item, i) => (i === index ? value : item)))
+  }
+
+  function handleAddSlot() {
+    if (petSlots.length < MAX_PET_SLOTS) {
+      setPetSlots((prev) => [...prev, ''])
+    }
+  }
+
+  function handleRemoveSlot(index) {
+    setPetSlots((prev) => {
+      if (prev.length === 1) return ['']
+      return prev.filter((_, i) => i !== index)
+    })
+  }
+
+  function handleResetPets() {
+    setPetSlots([''])
+  }
+
+  function jumpToFood(foodName) {
+    setSelectedFood(foodName)
+    setMode('food')
+  }
+
+  function jumpToPet(petName) {
+    setPetSlots([petName])
+    setMode('pet')
+  }
+
+  const isMultiPet = activePets.length > 1
+  const sharedCount = combinedFoods.filter(
+    (item) => item.eatenBy.length > 1
   ).length
-
-  const remainingCount = foodList.length - coveredCount
-
-  // Find all animals that eat the selected food.
-  const animalsForSelectedFood = selectedFood
-    ? Object.entries(petGroups)
-        .flatMap(([egg, pets]) =>
-          pets
-            .filter(pet => pet.foods.includes(selectedFood))
-            .map(animal => ({
-              ...animal,
-              egg
-            }))
-        )
-        .sort((a, b) => a.name.localeCompare(b.name))
-    : []
-
-  function addPet() {
-    setPetSlots(previous => [
-      ...previous,
-      { id: nextId, pet: '' }
-    ])
-
-    setNextId(previous => previous + 1)
-  }
-
-  function updatePet(id, petName) {
-    setPetSlots(previous =>
-      previous.map(slot =>
-        slot.id === id
-          ? { ...slot, pet: petName }
-          : slot
-      )
-    )
-  }
-
-  function removePet(id) {
-    setPetSlots(previous =>
-      previous.filter(slot => slot.id !== id)
-    )
-  }
-
-  function toggleFood(food) {
-    setAvailableFoods(previous =>
-      previous.includes(food)
-        ? previous.filter(item => item !== food)
-        : [...previous, food]
-    )
-  }
 
   return (
     <main className="pet-planner-page">
-
-      {/* PAGE HEADING */}
-      <section className="pet-planner-heading">
-        <h1>🐾 Pet Food</h1>
+      <section className="page-heading">
+        <AnimatedPaw />
+        <h1>Pet Food Guide</h1>
+        <p>Pick a pet to see its diet, or pick a crop to see who eats it.</p>
       </section>
 
-      {/* PET COLLECTION AND FOOD LOOKUP */}
-      <div
-        className="pet-selection-layout"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '24px',
-          alignItems: 'start'
-        }}
-      >
-
-        {/* PET COLLECTION */}
-        <section className="pet-selection-card">
-
-          <h2>🐰 Your Pet Collection</h2>
-
-          <div className="pet-slots">
-
-            {petSlots.map((slot, index) => (
-              <div className="pet-slot" key={slot.id}>
-
-                <label>
-                  Pet {index + 1}
-                </label>
-
-                <select
-                  value={slot.pet}
-                  onChange={e =>
-                    updatePet(slot.id, e.target.value)
-                  }
-                >
-                  <option value="">Choose a pet...</option>
-
-                  {allPets.map(pet => (
-                    <option
-                      value={pet.name}
-                      key={pet.name}
-                    >
-                      {pet.name} — {pet.eggs.join(' / ')}
-                    </option>
-                  ))}
-
-                </select>
-
-                <button
-                  className="remove-pet-button"
-                  onClick={() => removePet(slot.id)}
-                  aria-label={`Remove pet ${index + 1}`}
-                >
-                  ✕
-                </button>
-
-              </div>
-            ))}
-
-          </div>
-
-          <button
-            className="add-pet-button"
-            onClick={addPet}
-          >
-            + Add Another Pet
-          </button>
-
-        </section>
-
-        {/* FOOD LOOKUP */}
-        <section className="pet-selection-card">
-
-          <h2>🌱 What Eats This Food?</h2>
-
-          <div className="pet-slot">
-            <label htmlFor="food-lookup">
-              Choose a Food
-            </label>
-
-            <select
-              id="food-lookup"
-              value={selectedFood}
-              onChange={e => setSelectedFood(e.target.value)}
+      <div className="glass-card pet-lookup-card">
+        <div className="pet-mode-switch">
+          <div className="view-toggle" role="tablist" aria-label="Lookup mode">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'pet'}
+              className={`view-toggle-btn ${mode === 'pet' ? 'active' : ''}`}
+              onClick={() => setMode('pet')}
             >
-              <option value="">Choose a food...</option>
-
-              {allFoods.map(food => (
-                <option value={food} key={food}>
-                  {food}
-                </option>
-              ))}
-
-            </select>
+              <PawIcon size={15} /> By Pet
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'food'}
+              className={`view-toggle-btn ${mode === 'food' ? 'active' : ''}`}
+              onClick={() => setMode('food')}
+            >
+              <SproutIcon size={15} /> By Food
+            </button>
           </div>
-
-          {selectedFood && (
-            <div style={{ marginTop: '20px' }}>
-
-              <h3>
-                🐾 Animals that eat {selectedFood}
-              </h3>
-
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: '10px',
-                  marginTop: '16px'
-                }}
-              >
-                {animalsForSelectedFood.map((animal, index) => (
-                  <div
-                    key={`${animal.egg}-${animal.name}-${index}`}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '3px',
-                      padding: '10px 14px',
-                      borderRadius: '12px',
-                      background: '#fce8f2',
-                      color: '#7c3860',
-                      minWidth: '120px'
-                    }}
-                  >
-                    <span style={{ fontWeight: '700' }}>
-                      🐾 {animal.name}
-                    </span>
-
-                    <span
-                      style={{
-                        fontSize: '11px',
-                        fontWeight: '400',
-                        opacity: '0.75',
-                        paddingLeft: '22px'
-                      }}
-                    >
-                      {animal.egg}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-            </div>
-          )}
-
-          {!selectedFood && (
-            <div className="pet-empty-state">
-              <span>🌷</span>
-              <p>Select a food to see which animals eat it.</p>
-            </div>
-          )}
-
-        </section>
-
-      </div>
-
-      {/* PET FOOD SUMMARY */}
-      {selectedPets.length > 0 && (
-        <>
-
-          <section className="pet-summary">
-
-            <div className="summary-box">
-              <span>🐾</span>
-              <strong>{selectedPets.length}</strong>
-              <p>Pets Selected</p>
-            </div>
-
-            <div className="summary-box">
-              <span>🌱</span>
-              <strong>{foodList.length}</strong>
-              <p>Unique Plants Needed</p>
-            </div>
-
-            <div className="summary-box">
-              <span>✅</span>
-              <strong>{coveredCount}</strong>
-              <p>Already Growing</p>
-            </div>
-
-            <div className="summary-box">
-              <span>🌸</span>
-              <strong>{remainingCount}</strong>
-              <p>Still Needed</p>
-            </div>
-
-          </section>
-
-          <section className="pet-food-card">
-
-            <div className="pet-food-heading">
-              <h2>🌱 Your Garden Food List</h2>
-            </div>
-
-            <div className="food-list">
-
-              {foodList.map(food => (
-                <label
-                  className={`food-item ${
-                    availableFoods.includes(food)
-                      ? 'food-available'
-                      : ''
-                  }`}
-                  key={food}
-                >
-
-                  <input
-                    type="checkbox"
-                    checked={availableFoods.includes(food)}
-                    onChange={() => toggleFood(food)}
-                  />
-
-                  <div className="food-info">
-                    <strong>{food}</strong>
-
-                    <small>
-                      Needed by: {foodMap[food].join(', ')}
-                    </small>
-                  </div>
-
-                  <span className="food-status">
-                    {availableFoods.includes(food)
-                      ? 'Growing ✓'
-                      : 'Need to grow'}
-                  </span>
-
-                </label>
-              ))}
-
-            </div>
-
-          </section>
-
-        </>
-      )}
-
-      {selectedPets.length === 0 && (
-        <div className="pet-empty-state">
-          <span>🌷</span>
-          <h2>Your Pet Food List</h2>
-          <p>Select your pets to see which plants they need.</p>
         </div>
-      )}
 
+        {mode === 'pet' ? (
+          <>
+            <div className="pet-select-stack">
+              {petSlots.map((slotValue, index) => {
+                const slotOptions = allPets.map((pet) => {
+                  const chosenElsewhere =
+                    pet.name !== slotValue && petSlots.includes(pet.name)
+                  return {
+                    value: pet.name,
+                    label: pet.name,
+                    meta: chosenElsewhere
+                      ? 'Already selected'
+                      : formatEggs(pet.eggs),
+                    disabled: chosenElsewhere,
+                  }
+                })
+
+                return (
+                  <div
+                    key={index}
+                    className={`pet-select-row ${petSlots.length > 1 ? 'has-remove' : ''}`}
+                  >
+                    <SearchableSelect
+                      options={slotOptions}
+                      value={slotValue}
+                      onChange={(nextVal) => handleSlotChange(index, nextVal)}
+                      placeholder={
+                        index === 0
+                          ? 'Search or select a pet...'
+                          : `Search or select pet ${index + 1}...`
+                      }
+                      ariaLabel={
+                        petSlots.length > 1
+                          ? `Select pet ${index + 1}`
+                          : 'Select a pet'
+                      }
+                      emptyText="No matching pets"
+                    />
+
+                    {petSlots.length > 1 && (
+                      <button
+                        type="button"
+                        className="remove-pet-button"
+                        onClick={() => handleRemoveSlot(index)}
+                        aria-label={`Remove pet ${index + 1}`}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="pet-actions-row">
+              {petSlots.length < MAX_PET_SLOTS ? (
+                <button
+                  type="button"
+                  className="pet-text-action"
+                  onClick={handleAddSlot}
+                >
+                  + Add another pet
+                </button>
+              ) : (
+                <span />
+              )}
+
+              {(activePets.length > 0 || petSlots.length > 1) && (
+                <button
+                  type="button"
+                  className="clear-button"
+                  onClick={handleResetPets}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="pet-results-section">
+              {activePets.length > 0 ? (
+                <>
+                  <div className="pet-results-header">
+                    <h2>
+                      {activePets.length === 1
+                        ? `${activePets[0].name} eats ${combinedFoods.length} ${
+                            combinedFoods.length === 1 ? 'crop' : 'crops'
+                          }`
+                        : `${combinedFoods.length} crops for your ${activePets.length} pets`}
+                    </h2>
+                    <p>
+                      {isMultiPet && sharedCount > 0
+                        ? `${sharedCount} shared ${
+                            sharedCount === 1 ? 'crop' : 'crops'
+                          } highlighted first · click any crop to see all pets that eat it`
+                        : activePets.length === 1 &&
+                            formatEggs(activePets[0].eggs)
+                          ? `${formatEggs(activePets[0].eggs)} · click any crop to see other pets that eat it`
+                          : 'Click any crop to see all pets that eat it'}
+                    </p>
+                  </div>
+
+                  {combinedFoods.length > 0 ? (
+                    <div className="pet-result-grid">
+                      {combinedFoods.map(({ food, eatenBy }) => {
+                        const isShared = isMultiPet && eatenBy.length > 1
+                        const feedsAll =
+                          isMultiPet && eatenBy.length === activePets.length
+
+                        return (
+                          <button
+                            key={food}
+                            type="button"
+                            className={`food-tag-chip ${isShared ? 'is-shared' : ''}`}
+                            onClick={() => jumpToFood(food)}
+                          >
+                            <div className="food-tag-top">
+                              <span className="food-tag-name">{food}</span>
+                              {isShared && (
+                                <span className="shared-badge">
+                                  {feedsAll
+                                    ? `All ${activePets.length}`
+                                    : `${eatenBy.length} pets`}
+                                </span>
+                              )}
+                            </div>
+                            {isMultiPet && (
+                              <span className="food-tag-sub">
+                                {eatenBy.join(', ')}
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className="inline-empty-state">
+                      <p>No foods listed for this selection yet.</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="inline-empty-state">
+                  <p>Pick a pet above to see what it eats.</p>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="pet-select-stack">
+              <div className="pet-select-row">
+                <SearchableSelect
+                  options={foodOptions}
+                  value={selectedFood}
+                  onChange={setSelectedFood}
+                  placeholder="Search or select a crop..."
+                  ariaLabel="Select a crop or food"
+                  emptyText="No matching crops"
+                />
+              </div>
+            </div>
+
+            {selectedFood && (
+              <div className="pet-actions-row pet-actions-end">
+                <button
+                  type="button"
+                  className="clear-button"
+                  onClick={() => setSelectedFood('')}
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+
+            <div className="pet-results-section">
+              {selectedFood ? (
+                <>
+                  <div className="pet-results-header">
+                    <h2>
+                      {petsForSelectedFood.length}{' '}
+                      {petsForSelectedFood.length === 1 ? 'pet eats' : 'pets eat'}{' '}
+                      {selectedFood}
+                    </h2>
+                    <p>Click any pet to see its full diet</p>
+                  </div>
+
+                  {petsForSelectedFood.length > 0 ? (
+                    <div className="pet-result-grid">
+                      {petsForSelectedFood.map((pet) => {
+                        const eggs = formatEggs(pet.eggs)
+                        return (
+                          <button
+                            key={pet.name}
+                            type="button"
+                            className="pet-result-chip"
+                            onClick={() => jumpToPet(pet.name)}
+                          >
+                            <span className="food-pet-name">{pet.name}</span>
+                            {eggs && (
+                              <span className="food-pet-egg">{eggs}</span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  ) : (
+                    <div className="inline-empty-state">
+                      <p>No pets eat {selectedFood}.</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="inline-empty-state">
+                  <p>Pick a crop above to see which pets eat it.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </main>
   )
 }

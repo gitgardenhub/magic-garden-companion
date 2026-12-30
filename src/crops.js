@@ -230,9 +230,7 @@ const issuesById = {
   "deadly-nightshade": [
     "Credit price and stock details were not confirmed in the retrieved current shop tables."
   ],
-  carrot: [
-    "Plant mature time is not applicable for this single-harvest crop."
-  ],
+  
 };
 
 function normalizeSlots(value) {

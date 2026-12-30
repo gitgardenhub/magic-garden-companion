@@ -1,162 +1,71 @@
-// ==========================================
-// MAGIC GARDEN - CROP CALCULATION ENGINE
-// ==========================================
-
-
-// MUTATION MULTIPLIERS
-
-const mutationMultipliers = {
+export const MUTATION_MULTIPLIERS = {
   Wet: 2,
   Chilled: 2,
   Frozen: 6,
   Thunderstruck: 5,
   Thundercharged: 7,
-
   Dawnlit: 4,
   Dawnbound: 7,
   Amberlit: 6,
   Amberbound: 10,
-
   Gold: 25,
   Rainbow: 50,
 }
 
+export const MUTATION_GROUPS = {
+  weather: ['Wet', 'Chilled', 'Frozen', 'Thunderstruck', 'Thundercharged'],
+  lunar: ['Dawnlit', 'Dawnbound', 'Amberlit', 'Amberbound'],
+  color: ['Gold', 'Rainbow'],
+}
 
-// MUTATION CATEGORIES
+export const FRIEND_BOOST_OPTIONS = [0, 10, 20, 30, 40, 50]
 
-const weatherMutations = [
-  'Wet',
-  'Chilled',
-  'Frozen',
-  'Thunderstruck',
-  'Thundercharged',
-]
-
-const lunarMutations = [
-  'Dawnlit',
-  'Dawnbound',
-  'Amberlit',
-  'Amberbound',
-]
-
-const colorMutations = [
-  'Gold',
-  'Rainbow',
-]
-
-
-// ==========================================
-// CALCULATE MUTATION MULTIPLIER
-// ==========================================
+function cleanFloat(value) {
+  return Number(value.toPrecision(12))
+}
 
 export function calculateMutationMultiplier(selectedMutations = []) {
-
-  const selected = Array.from(new Set(selectedMutations))
-
+  const selected = Array.from(new Set(selectedMutations.filter(Boolean)))
   const errors = []
 
-  const unknownMutations = selected.filter(
-    mutation => mutationMultipliers[mutation] == null
-  )
-
-  if (unknownMutations.length > 0) {
-    errors.push(
-      'Unknown mutation: ' + unknownMutations.join(', ')
-    )
+  const unknown = selected.filter((m) => MUTATION_MULTIPLIERS[m] == null)
+  if (unknown.length > 0) {
+    errors.push(`Unknown mutation: ${unknown.join(', ')}`)
   }
 
-  const weather = selected.filter(
-    mutation => weatherMutations.includes(mutation)
-  )
+  const weather = selected.filter((m) => MUTATION_GROUPS.weather.includes(m))
+  const lunar = selected.filter((m) => MUTATION_GROUPS.lunar.includes(m))
+  const color = selected.filter((m) => MUTATION_GROUPS.color.includes(m))
 
-  const lunar = selected.filter(
-    mutation => lunarMutations.includes(mutation)
-  )
-
-  const color = selected.filter(
-    mutation => colorMutations.includes(mutation)
-  )
-
-
-  // VALIDATE COMBINATIONS
-
-  if (weather.length > 1) {
-    errors.push('Only one weather condition is allowed.')
-  }
-
-  if (lunar.length > 1) {
-    errors.push('Only one Dawn or Amber condition is allowed.')
-  }
-
-  if (color.length > 1) {
-    errors.push('Gold and Rainbow cannot be combined.')
-  }
-
+  if (weather.length > 1) errors.push('Only one weather mutation is allowed.')
+  if (lunar.length > 1) errors.push('Only one Dawn/Amber mutation is allowed.')
+  if (color.length > 1) errors.push('Gold and Rainbow cannot be combined.')
 
   if (errors.length > 0) {
-    return {
-      valid: false,
-      multiplier: null,
-      errors: errors,
-    }
+    return { valid: false, multiplier: null, errors }
   }
 
+  const weatherMultiplier = weather.length ? MUTATION_MULTIPLIERS[weather[0]] : 1
+  const lunarMultiplier = lunar.length ? MUTATION_MULTIPLIERS[lunar[0]] : 1
+  const colorMultiplier = color.length ? MUTATION_MULTIPLIERS[color[0]] : 1
 
-  // WEATHER MULTIPLIER
-
-  const weatherMultiplier = weather.length > 0
-    ? mutationMultipliers[weather[0]]
-    : 1
-
-
-  // LUNAR MULTIPLIER
-
-  const lunarMultiplier = lunar.length > 0
-    ? mutationMultipliers[lunar[0]]
-    : 1
-
-
-  // COLOR MULTIPLIER
-
-  const colorMultiplier = color.length > 0
-    ? mutationMultipliers[color[0]]
-    : 1
-
-
-  // COMBINE MULTIPLIERS
-
-  const conditionMultiplier =
-    weatherMultiplier + lunarMultiplier - 1
-
-  const finalMultiplier =
-    conditionMultiplier * colorMultiplier
-
+  const conditionMultiplier = weatherMultiplier + lunarMultiplier - 1
+  const multiplier = conditionMultiplier * colorMultiplier
 
   return {
     valid: true,
-    multiplier: finalMultiplier,
-    weatherMultiplier: weatherMultiplier,
-    lunarMultiplier: lunarMultiplier,
-    colorMultiplier: colorMultiplier,
+    multiplier,
+    weatherMultiplier,
+    lunarMultiplier,
+    colorMultiplier,
     errors: [],
   }
 }
 
-
-// ==========================================
-// CALCULATE CROP SIZE MULTIPLIER
-// ==========================================
-
 export function calculateSizeMultiplier(crop, size) {
-
   const cropSize = Number(size)
 
-  if (
-    !crop ||
-    !Number.isFinite(cropSize) ||
-    cropSize < 50 ||
-    cropSize > 100
-  ) {
+  if (!crop || size === '' || !Number.isFinite(cropSize) || cropSize < 50 || cropSize > 100) {
     return {
       valid: false,
       multiplier: null,
@@ -164,62 +73,42 @@ export function calculateSizeMultiplier(crop, size) {
     }
   }
 
+  const sizeProgress = (cropSize - 50) / 50
 
-  const baseWeight = Number(crop.baseWeightKg)
-  const maxWeight = Number(crop.maxWeightKg)
+  if (crop.baseWeightKg != null && crop.maxWeightKg != null) {
+    const baseWeight = Number(crop.baseWeightKg)
+    const maxWeight = Number(crop.maxWeightKg)
 
+    if (Number.isFinite(baseWeight) && Number.isFinite(maxWeight) && baseWeight > 0 && maxWeight >= baseWeight) {
+      const weightKg = cleanFloat(baseWeight + (maxWeight - baseWeight) * sizeProgress)
+      const multiplier = cleanFloat(weightKg / baseWeight)
 
-  // USE VERIFIED WEIGHT DATA WHEN AVAILABLE
-
-  if (
-    Number.isFinite(baseWeight) &&
-    Number.isFinite(maxWeight) &&
-    baseWeight > 0 &&
-    maxWeight >= baseWeight
-  ) {
-
-    const sizeProgress = (cropSize - 50) / 50
-
-    const currentWeight =
-      baseWeight +
-      ((maxWeight - baseWeight) * sizeProgress)
-
-    const multiplier = currentWeight / baseWeight
-
-    return {
-      valid: true,
-      multiplier: multiplier,
-      weightKg: currentWeight,
-      baseWeightKg: baseWeight,
-      maxWeightKg: maxWeight,
-      method: 'weight data',
-      errors: [],
+      return {
+        valid: true,
+        multiplier,
+        weightKg,
+        baseWeightKg: baseWeight,
+        maxWeightKg: maxWeight,
+        method: 'weight',
+        errors: [],
+      }
     }
   }
 
+  if (crop.maxSizeMultiplier != null) {
+    const maxMultiplier = Number(crop.maxSizeMultiplier)
 
-  // FALLBACK TO MAXIMUM SIZE MULTIPLIER
+    if (Number.isFinite(maxMultiplier) && maxMultiplier >= 1) {
+      const multiplier = cleanFloat(1 + (maxMultiplier - 1) * sizeProgress)
 
-  const maxMultiplier = Number(crop.maxSizeMultiplier)
-
-  if (
-    Number.isFinite(maxMultiplier) &&
-    maxMultiplier >= 1
-  ) {
-
-    const sizeProgress = (cropSize - 50) / 50
-
-    const multiplier =
-      1 + ((maxMultiplier - 1) * sizeProgress)
-
-    return {
-      valid: true,
-      multiplier: multiplier,
-      method: 'maximum size multiplier',
-      errors: [],
+      return {
+        valid: true,
+        multiplier,
+        method: 'scale',
+        errors: [],
+      }
     }
   }
-
 
   return {
     valid: false,
@@ -228,18 +117,15 @@ export function calculateSizeMultiplier(crop, size) {
   }
 }
 
-
-// ==========================================
-// CALCULATE FINAL CROP SELLING PRICE
-// ==========================================
-
 export function calculateCropPrice(
   crop,
   size,
-  selectedMutations = []
+  selectedMutations = [],
+  { friendBoostPercent = 0 } = {}
 ) {
+  const basePrice = crop?.baseSellPrice != null ? Number(crop.baseSellPrice) : NaN
 
-  if (!crop || crop.baseSellPrice == null) {
+  if (!crop || !Number.isFinite(basePrice)) {
     return {
       valid: false,
       price: null,
@@ -247,50 +133,43 @@ export function calculateCropPrice(
     }
   }
 
-
   const sizeResult = calculateSizeMultiplier(crop, size)
+  const mutationResult = calculateMutationMultiplier(selectedMutations)
+  const friendBoost = Number(friendBoostPercent) || 0
 
-  const mutationResult =
-    calculateMutationMultiplier(selectedMutations)
+  const errors = [...sizeResult.errors, ...mutationResult.errors]
+  if (friendBoost < 0 || friendBoost > 50) {
+    errors.push('Friend boost must be between 0% and 50%.')
+  }
 
-
-  if (!sizeResult.valid || !mutationResult.valid) {
+  if (!sizeResult.valid || !mutationResult.valid || errors.length > 0) {
     return {
       valid: false,
       price: null,
-      sizeResult: sizeResult,
-      mutationResult: mutationResult,
-      errors: [
-        ...sizeResult.errors,
-        ...mutationResult.errors,
-      ],
+      sizeResult,
+      mutationResult,
+      errors,
     }
   }
 
-
-  const basePrice = Number(crop.baseSellPrice)
-
-  const finalPrice =
+  const friendMultiplier = cleanFloat(1 + friendBoost / 100)
+  const price = cleanFloat(
     basePrice *
-    sizeResult.multiplier *
-    mutationResult.multiplier
-
+      sizeResult.multiplier *
+      mutationResult.multiplier *
+      friendMultiplier
+  )
 
   return {
     valid: true,
-
-    basePrice: basePrice,
-
+    basePrice,
     sizeMultiplier: sizeResult.multiplier,
-
     mutationMultiplier: mutationResult.multiplier,
-
-    price: finalPrice,
-
-    sizeResult: sizeResult,
-
-    mutationResult: mutationResult,
-
+    friendBoostPercent: friendBoost,
+    friendMultiplier,
+    price,
+    sizeResult,
+    mutationResult,
     errors: [],
   }
 }
